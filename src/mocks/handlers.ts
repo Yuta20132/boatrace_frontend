@@ -12,7 +12,9 @@ import {
   predictionPublishedBy,
 } from './asOfView';
 import { oddsItemsForScenario, trifectasForLimit } from './predictionCatalog';
+import { mockRacesForDate } from './raceListFixtures';
 import {
+  isMockRaceId,
   parseMockScenario,
   raceDetailForScenario,
   raceSummaryForScenario,
@@ -31,20 +33,22 @@ export const handlers = [
   ),
   http.get('/api/v1/races', ({ request }) => {
     const url = new URL(request.url);
+    const date = url.searchParams.get('date');
     const stadiumNumber = url.searchParams.get('stadium_number');
-    const races = [raceSummaryForScenario(scenarioFrom(request))];
-    const filtered =
-      stadiumNumber === null
-        ? races
-        : races.filter((race) => String(race.stadium_number) === stadiumNumber);
+    const races = mockRacesForDate(
+      date,
+      stadiumNumber,
+      scenarioFrom(request),
+    );
 
     return HttpResponse.json({
-      data: filtered,
-      meta: { date: url.searchParams.get('date') },
+      data: races,
+      meta: { date },
     });
   }),
   http.get('/api/v1/races/:raceId', ({ params, request }) => {
-    if (params.raceId !== '48201') {
+    const raceId = String(params.raceId);
+    if (!isMockRaceId(raceId)) {
       return HttpResponse.json(
         { error: { code: 'not_found', message: '対象が見つかりません。' } },
         { status: 404 },
@@ -56,13 +60,20 @@ export const handlers = [
       resetAnalysisRunningCounter();
     }
     return HttpResponse.json({
-      data: applyAsOfToDetail(raceDetailForScenario(scenario), asOf),
+      data: applyAsOfToDetail(raceDetailForScenario(scenario, raceId), asOf),
       meta: { as_of: asOf },
     });
   }),
-  http.get('/api/v1/races/:raceId/predictions', ({ request }) => {
+  http.get('/api/v1/races/:raceId/predictions', ({ params, request }) => {
     const asOf = asOfFromRequest(request);
-    const summary = raceSummaryForScenario(scenarioFrom(request));
+    const raceId = String(params.raceId);
+    if (!isMockRaceId(raceId)) {
+      return HttpResponse.json(
+        { error: { code: 'not_found', message: '対象が見つかりません。' } },
+        { status: 404 },
+      );
+    }
+    const summary = raceSummaryForScenario(scenarioFrom(request), raceId);
     const published = predictionPublishedBy(asOf);
     const predictionStatus =
       !published && summary.prediction_status === 'ready'

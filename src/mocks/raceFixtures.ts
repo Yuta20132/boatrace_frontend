@@ -120,8 +120,20 @@ const readyEntries: RaceEntry[] = [
   },
 ];
 
+export const DESIGN_RACE_ID = '48201';
+export const ALTERNATE_RACE_ID = '48200';
+
+const mockRaceNumbers: Record<string, number> = {
+  [DESIGN_RACE_ID]: 12,
+  [ALTERNATE_RACE_ID]: 11,
+};
+
+export function isMockRaceId(raceId: string): boolean {
+  return raceId in mockRaceNumbers;
+}
+
 const baseSummary: Omit<RaceSummary, 'closing_at_utc'> = {
-  race_id: '48201',
+  race_id: DESIGN_RACE_ID,
   stadium_number: 24,
   stadium_name: '大村',
   race_number: 12,
@@ -156,8 +168,15 @@ function withExhibitionCleared(entries: RaceEntry[]): RaceEntry[] {
   }));
 }
 
-export function raceSummaryForScenario(scenario: MockScenario): RaceSummary {
-  const summary = currentSummary(scenario);
+export function raceSummaryForScenario(
+  scenario: MockScenario,
+  raceId: string = DESIGN_RACE_ID,
+): RaceSummary {
+  const summary = {
+    ...currentSummary(scenario),
+    race_id: raceId,
+    race_number: mockRaceNumbers[raceId] ?? 12,
+  };
   if (scenario === 'before_exhibition') {
     return { ...summary, prediction_status: 'pending' };
   }
@@ -174,8 +193,11 @@ export function raceSummaryForScenario(scenario: MockScenario): RaceSummary {
   return summary;
 }
 
-export function raceDetailForScenario(scenario: MockScenario): RaceDetail {
-  const summary = raceSummaryForScenario(scenario);
+export function raceDetailForScenario(
+  scenario: MockScenario,
+  raceId: string = DESIGN_RACE_ID,
+): RaceDetail {
+  const summary = raceSummaryForScenario(scenario, raceId);
 
   if (scenario === 'before_exhibition') {
     return {

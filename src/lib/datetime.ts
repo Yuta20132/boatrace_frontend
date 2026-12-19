@@ -15,6 +15,21 @@ export function shiftJapanDate(date: string, days: number): string {
   return todayInJapan(utcNoon);
 }
 
+export function formatJapanDate(date: string): string {
+  const utcNoon = new Date(`${date}T12:00:00+09:00`);
+  if (Number.isNaN(utcNoon.getTime())) {
+    return date;
+  }
+
+  return new Intl.DateTimeFormat('ja-JP', {
+    timeZone: JAPAN_TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    weekday: 'short',
+  }).format(utcNoon);
+}
+
 export function formatJapanDateTime(isoUtc: string | null | undefined): string {
   if (!isoUtc) {
     return '—';

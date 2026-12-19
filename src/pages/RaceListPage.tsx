@@ -4,7 +4,6 @@ import { useEffect } from 'react';
 import { useSearchParams } from 'react-router';
 import { keys } from '../api/queryKeys';
 import { FetchError } from '../components/FetchError';
-import { Timestamp } from '../components/Timestamp';
 import { fetchRaces, fetchStadiums } from '../features/races/api';
 import { RaceFilters } from '../features/races/RaceFilters';
 import { RaceList } from '../features/races/RaceList';
@@ -19,6 +18,19 @@ function parseStadium(value: string | null): number | null {
   }
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : 24;
+}
+
+function stadiumLabel(
+  stadium: number | null,
+  stadiums: { stadium_number: number; name: string }[],
+): string {
+  if (stadium === null) {
+    return '全場';
+  }
+  return (
+    stadiums.find((item) => item.stadium_number === stadium)?.name ??
+    (stadium === 24 ? '大村' : String(stadium))
+  );
 }
 
 export function RaceListPage() {
@@ -59,6 +71,10 @@ export function RaceListPage() {
     setSearchParams(params);
   }
 
+  const updatedAtUtc = racesQuery.dataUpdatedAt
+    ? new Date(racesQuery.dataUpdatedAt).toISOString()
+    : null;
+
   return (
     <Container py="md">
       <Stack>
@@ -66,7 +82,9 @@ export function RaceListPage() {
         <RaceFilters
           date={date}
           stadium={stadium}
+          stadiumName={stadiumLabel(stadium, stadiumsQuery.data?.data ?? [])}
           stadiums={stadiumsQuery.data?.data ?? []}
+          updatedAtUtc={updatedAtUtc}
           onDateChange={(nextDate) => updateParams({ date: nextDate })}
           onStadiumChange={(nextStadium) => updateParams({ stadium: nextStadium })}
           onReload={() => {
@@ -74,7 +92,6 @@ export function RaceListPage() {
             void racesQuery.refetch();
           }}
         />
-        <Timestamp label="更新時刻" value={new Date(racesQuery.dataUpdatedAt || Date.now()).toISOString()} />
         {racesQuery.isPending ? <Skeleton height={160} /> : null}
         {racesQuery.isError ? (
           <FetchError error={racesQuery.error} onRetry={() => void racesQuery.refetch()} />

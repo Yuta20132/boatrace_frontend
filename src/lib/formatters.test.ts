@@ -9,7 +9,7 @@ import {
   formatProbability,
   formatWeatherValue,
 } from './formatters';
-import { todayInJapan } from './datetime';
+import { formatJapanDate, shiftJapanDate, todayInJapan } from './datetime';
 
 describe('formatters', () => {
   it('formats probability as a percentage', () => {
@@ -61,5 +61,13 @@ describe('datetime', () => {
   it('uses the Japan date across the UTC boundary', () => {
     expect(todayInJapan(new Date('2026-12-19T15:30:00Z'))).toBe('2026-12-20');
     expect(todayInJapan(new Date('2026-12-19T14:59:00Z'))).toBe('2026-12-19');
+  });
+
+  it('shifts Japan dates and formats the selected list date', () => {
+    expect(shiftJapanDate('2026-12-19', -1)).toBe('2026-12-18');
+    expect(shiftJapanDate('2026-12-19', 1)).toBe('2026-12-20');
+    expect(formatJapanDate('2026-12-19')).toMatch(/2026/);
+    expect(formatJapanDate('2026-12-19')).toMatch(/12/);
+    expect(formatJapanDate('2026-12-19')).toMatch(/19/);
   });
 });
