@@ -74,21 +74,29 @@ export function useAnalysis({
     !closed &&
     !asOf &&
     isAnalysisGenerating(detailAnalysisStatus);
+  const pastSnapshotEnabled =
+    Boolean(predictionId) &&
+    predictionPublished &&
+    !predictionInvalid &&
+    Boolean(asOf);
 
   const query = useQuery({
     queryKey: [...keys.analysis(predictionId ?? '', asOf), scenario],
     queryFn: async ({ signal }) => {
       const response = await fetchAnalysis(predictionId ?? '', asOf, signal);
-      if (predictionId) {
+      if (predictionId && !asOf) {
         recordAnalysisPoll(predictionId);
       }
       return response;
     },
-    enabled: pollEnabled,
+    enabled: pollEnabled || pastSnapshotEnabled,
     refetchInterval: (current) => {
       const status =
         current.state.data?.data?.status ?? detailAnalysisStatus ?? null;
       const count = predictionId ? getAnalysisPollCount(predictionId) : 0;
+      if (asOf) {
+        return false;
+      }
       return shouldPollAnalysis({
         predictionPublished,
         predictionInvalid,

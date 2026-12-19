@@ -29,6 +29,7 @@ export function RaceHeader({
         <Text>{raceStatus}</Text>
         <Text>{asOf ? '過去' : '最新'}</Text>
       </Group>
+      {asOf ? <Timestamp label="参照時刻" value={asOf} /> : null}
       <Timestamp label="更新時刻" value={updatedAtUtc} />
     </Stack>
   );

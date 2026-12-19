@@ -5,12 +5,19 @@ import {
   evidenceForScenario,
   resetAnalysisRunningCounter,
 } from './analysisFixtures';
+import {
+  applyAsOfToAnalysis,
+  applyAsOfToDetail,
+  asOfFromRequest,
+  predictionPublishedBy,
+} from './asOfView';
 import { oddsItemsForScenario, trifectasForLimit } from './predictionCatalog';
 import {
   parseMockScenario,
   raceDetailForScenario,
   raceSummaryForScenario,
 } from './raceFixtures';
+import { resultForScenario } from './resultFixtures';
 
 const stadiums = [{ stadium_number: 24, name: '大村' }];
 
@@ -44,27 +51,41 @@ export const handlers = [
       );
     }
     const scenario = scenarioFrom(request);
-    if (scenario === 'analysis_running') {
+    const asOf = asOfFromRequest(request);
+    if (scenario === 'analysis_running' && !asOf) {
       resetAnalysisRunningCounter();
     }
     return HttpResponse.json({
-      data: raceDetailForScenario(scenario),
-      meta: { as_of: null },
+      data: applyAsOfToDetail(raceDetailForScenario(scenario), asOf),
+      meta: { as_of: asOf },
     });
   }),
   http.get('/api/v1/races/:raceId/predictions', ({ request }) => {
+    const asOf = asOfFromRequest(request);
     const summary = raceSummaryForScenario(scenarioFrom(request));
+    const published = predictionPublishedBy(asOf);
+    const predictionStatus =
+      !published && summary.prediction_status === 'ready'
+        ? 'pending'
+        : summary.prediction_status;
     return HttpResponse.json({
       data: {
-        prediction_id:
-          summary.prediction_status === 'ready' ? 'pred_001' : null,
-        prediction_status: summary.prediction_status,
+        prediction_id: predictionStatus === 'ready' ? 'pred_001' : null,
+        prediction_status: predictionStatus,
       },
-      meta: {},
+      meta: { as_of: asOf },
     });
   }),
   http.get('/api/v1/predictions/:predictionId', ({ request, params }) => {
     if (params.predictionId !== 'pred_001') {
+      return HttpResponse.json(
+        { error: { code: 'not_found', message: '対象が見つかりません。' } },
+        { status: 404 },
+      );
+    }
+
+    const asOf = asOfFromRequest(request);
+    if (!predictionPublishedBy(asOf)) {
       return HttpResponse.json(
         { error: { code: 'not_found', message: '対象が見つかりません。' } },
         { status: 404 },
@@ -77,7 +98,7 @@ export const handlers = [
         ...predictionFixture.data,
         trifectas: trifectasForLimit(limit),
       },
-      meta: { ...predictionFixture.meta, limit },
+      meta: { ...predictionFixture.meta, limit, as_of: asOf },
     });
   }),
   http.get('/api/v1/predictions/:predictionId/analysis', ({ request, params }) => {
@@ -88,9 +109,14 @@ export const handlers = [
         { status: 404 },
       );
     }
+    const asOf = asOfFromRequest(request);
     return HttpResponse.json({
-      data: analysisForScenario(scenarioFrom(request), predictionId),
-      meta: {},
+      data: applyAsOfToAnalysis(
+        analysisForScenario(scenarioFrom(request), predictionId),
+        asOf,
+        predictionId,
+      ),
+      meta: { as_of: asOf },
     });
   }),
   http.get('/api/v1/predictions/:predictionId/evidence', ({ request, params }) => {
@@ -100,13 +126,15 @@ export const handlers = [
         { status: 404 },
       );
     }
+    const asOf = asOfFromRequest(request);
     return HttpResponse.json({
       data: evidenceForScenario(scenarioFrom(request)),
-      meta: {},
+      meta: { as_of: asOf },
     });
   }),
   http.get('/api/v1/races/:raceId/odds', ({ request }) => {
     const scenario = scenarioFrom(request);
+    const asOf = asOfFromRequest(request);
     if (scenario === 'offline') {
       return HttpResponse.json(
         { error: { code: 'unavailable', message: 'オッズを取得できません。' } },
@@ -118,20 +146,15 @@ export const handlers = [
       data: {
         items: oddsItemsForScenario(scenario),
         source_updated_at_utc: '2026-12-19T11:30:00Z',
-        fetched_at_utc: '2026-12-19T11:36:00Z',
+        fetched_at_utc: asOf ?? '2026-12-19T11:36:00Z',
         is_closing: false,
       },
-      meta: {},
+      meta: { as_of: asOf },
     });
   }),
-  http.get('/api/v1/races/:raceId/result', () =>
+  http.get('/api/v1/races/:raceId/result', ({ request }) =>
     HttpResponse.json({
-      data: {
-        status: 'pending',
-        entries: [],
-        payouts: [],
-        refund_entries: [],
-      },
+      data: resultForScenario(scenarioFrom(request)),
       meta: {},
     }),
   ),

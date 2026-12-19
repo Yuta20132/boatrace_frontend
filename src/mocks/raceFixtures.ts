@@ -16,6 +16,8 @@ export const MOCK_SCENARIOS = [
   'analysis_failed',
   'analysis_fallback',
   'evidence_missing',
+  'historical',
+  'result_tie',
 ] as const;
 
 export type MockScenario = (typeof MOCK_SCENARIOS)[number];
@@ -31,7 +33,9 @@ export function parseMockScenario(value: string | null): MockScenario {
     value === 'analysis_running' ||
     value === 'analysis_failed' ||
     value === 'analysis_fallback' ||
-    value === 'evidence_missing'
+    value === 'evidence_missing' ||
+    value === 'historical' ||
+    value === 'result_tie'
   ) {
     return value;
   }
@@ -125,7 +129,21 @@ const baseSummary: Omit<RaceSummary, 'closing_at_utc'> = {
   prediction_status: 'ready',
 };
 
-function currentSummary(): RaceSummary {
+function currentSummary(scenario?: MockScenario): RaceSummary {
+  if (scenario === 'historical') {
+    return {
+      ...baseSummary,
+      closing_at_utc: '2026-12-19T11:40:00.000Z',
+      race_status: '確定',
+    };
+  }
+  if (scenario === 'result_tie') {
+    return {
+      ...baseSummary,
+      closing_at_utc: mockClosingAtUtc(),
+      race_status: '確定',
+    };
+  }
   return { ...baseSummary, closing_at_utc: mockClosingAtUtc() };
 }
 
@@ -139,7 +157,7 @@ function withExhibitionCleared(entries: RaceEntry[]): RaceEntry[] {
 }
 
 export function raceSummaryForScenario(scenario: MockScenario): RaceSummary {
-  const summary = currentSummary();
+  const summary = currentSummary(scenario);
   if (scenario === 'before_exhibition') {
     return { ...summary, prediction_status: 'pending' };
   }
