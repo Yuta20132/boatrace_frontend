@@ -1,9 +1,14 @@
 import { Alert, Container, Skeleton, Stack, Tabs, Text } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
+import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router';
 import { keys } from '../api/queryKeys';
 import { FetchError } from '../components/FetchError';
+import type { AnalysisObservation } from '../features/analysis/api';
 import { AnalysisSection } from '../features/analysis/AnalysisSection';
+import { EvidenceDrawer } from '../features/analysis/EvidenceDrawer';
+import { useAnalysis } from '../features/analysis/useAnalysis';
+import { useEvidence } from '../features/analysis/useEvidence';
 import { fetchOdds } from '../features/odds/api';
 import { joinOdds } from '../features/odds/joinOdds';
 import { OddsSnapshotMeta } from '../features/odds/OddsSnapshotMeta';
@@ -31,12 +36,9 @@ export function RaceDetailPage() {
   const tab = tabs.includes(requestedTab as (typeof tabs)[number])
     ? requestedTab
     : 'overview';
-
-  if (requestedTab === 'result' && asOf) {
-    const params = new URLSearchParams(searchParams);
-    params.set('tab', 'overview');
-    return <Navigate to={`/races/${raceId}?${params.toString()}`} replace />;
-  }
+  const [evidenceOpened, setEvidenceOpened] = useState(false);
+  const [selectedEvidenceIds, setSelectedEvidenceIds] = useState<string[]>([]);
+  const evidenceTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   const detailQuery = useQuery({
     queryKey: [...keys.detail(raceId, asOf), scenario],
@@ -62,6 +64,36 @@ export function RaceDetailPage() {
     queryFn: ({ signal }) => fetchOdds(raceId, asOf, null, signal),
     enabled: tab === 'trifectas',
   });
+
+  const predictionPublished =
+    Boolean(predictionId) && predictionStatus === 'ready';
+  const predictionInvalid = predictionStatus === 'unavailable';
+  const analysisQuery = useAnalysis({
+    predictionId,
+    predictionPublished,
+    predictionInvalid,
+    asOf,
+    closingAtUtc: detailQuery.data?.data.closing_at_utc ?? null,
+    detailAnalysisStatus: detailQuery.data?.data.analysis?.status ?? null,
+    scenario,
+  });
+  const evidenceQuery = useEvidence(
+    predictionId,
+    asOf,
+    evidenceOpened,
+    scenario,
+  );
+
+  useEffect(() => {
+    setEvidenceOpened(false);
+    setSelectedEvidenceIds([]);
+  }, [raceId, predictionId, asOf]);
+
+  if (requestedTab === 'result' && asOf) {
+    const params = new URLSearchParams(searchParams);
+    params.set('tab', 'overview');
+    return <Navigate to={`/races/${raceId}?${params.toString()}`} replace />;
+  }
 
   if (detailQuery.isPending) {
     return (
@@ -178,10 +210,30 @@ export function RaceDetailPage() {
               </div>
               <div className={styles.analysis}>
                 <AnalysisSection
-                  status={detail.analysis?.status ?? null}
-                  summary={detail.analysis?.payload?.summary ?? null}
-                  observations={detail.analysis?.payload?.observations ?? []}
-                  limitations={detail.analysis?.payload?.limitations ?? []}
+                  predictionPublished={predictionPublished}
+                  status={
+                    analysisQuery.analysis?.status ??
+                    detail.analysis?.status ??
+                    null
+                  }
+                  payload={
+                    analysisQuery.analysis?.payload ??
+                    detail.analysis?.payload ??
+                    null
+                  }
+                  failed={analysisQuery.isError}
+                  limitReached={analysisQuery.limitReached}
+                  onRecheck={() => {
+                    void analysisQuery.refetch();
+                  }}
+                  onOpenEvidence={(
+                    observation: AnalysisObservation,
+                    trigger: HTMLButtonElement,
+                  ) => {
+                    evidenceTriggerRef.current = trigger;
+                    setSelectedEvidenceIds(observation.evidence_ids);
+                    setEvidenceOpened(true);
+                  }}
                 />
               </div>
             </div>
@@ -224,6 +276,17 @@ export function RaceDetailPage() {
             <ResultSection status={asOf ? null : 'pending'} />
           </Tabs.Panel>
         </Tabs>
+        <EvidenceDrawer
+          opened={evidenceOpened}
+          onClose={() => {
+            setEvidenceOpened(false);
+            evidenceTriggerRef.current?.focus();
+          }}
+          evidenceIds={selectedEvidenceIds}
+          evidenceList={evidenceQuery.data?.data ?? null}
+          loading={evidenceQuery.isPending && evidenceOpened}
+          failed={evidenceQuery.isError}
+        />
       </Stack>
     </Container>
   );

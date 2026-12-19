@@ -1,6 +1,8 @@
 import predictionFixture from './fixtures/prediction-pred_001-limit-1.json';
+import { detailAnalysisForScenario } from './analysisFixtures';
 import { topPredictionTrifectas } from './predictionCatalog';
 import type { RaceDetail, RaceEntry, RaceSummary } from '../features/races/api';
+import { shiftJapanDate, todayInJapan } from '../lib/datetime';
 
 export const MOCK_SCENARIOS = [
   'ready',
@@ -10,6 +12,10 @@ export const MOCK_SCENARIOS = [
   'cancelled',
   'odds_missing',
   'offline',
+  'analysis_running',
+  'analysis_failed',
+  'analysis_fallback',
+  'evidence_missing',
 ] as const;
 
 export type MockScenario = (typeof MOCK_SCENARIOS)[number];
@@ -21,11 +27,30 @@ export function parseMockScenario(value: string | null): MockScenario {
     value === 'conditions_unfetched' ||
     value === 'cancelled' ||
     value === 'odds_missing' ||
-    value === 'offline'
+    value === 'offline' ||
+    value === 'analysis_running' ||
+    value === 'analysis_failed' ||
+    value === 'analysis_fallback' ||
+    value === 'evidence_missing'
   ) {
     return value;
   }
   return 'ready';
+}
+
+/**
+ * Mock-only closing time. The design example is 20:40 JST on 2026-12-19.
+ * Commentary polling stops at the deadline, so the mock keeps that clock
+ * time on a still-open Japan date. This is not the API contract.
+ */
+export function mockClosingAtUtc(now: Date = new Date()): string {
+  const japanToday = todayInJapan(now);
+  const closeToday = new Date(`${japanToday}T20:40:00+09:00`);
+  const closingDate =
+    now.getTime() < closeToday.getTime()
+      ? japanToday
+      : shiftJapanDate(japanToday, 1);
+  return `${closingDate}T11:40:00.000Z`;
 }
 
 const readyEntries: RaceEntry[] = [
@@ -91,15 +116,18 @@ const readyEntries: RaceEntry[] = [
   },
 ];
 
-const baseSummary: RaceSummary = {
+const baseSummary: Omit<RaceSummary, 'closing_at_utc'> = {
   race_id: '48201',
   stadium_number: 24,
   stadium_name: '大村',
   race_number: 12,
-  closing_at_utc: '2026-12-19T11:40:00Z',
   race_status: '販売中',
   prediction_status: 'ready',
 };
+
+function currentSummary(): RaceSummary {
+  return { ...baseSummary, closing_at_utc: mockClosingAtUtc() };
+}
 
 function withExhibitionCleared(entries: RaceEntry[]): RaceEntry[] {
   return entries.map((entry) => ({
@@ -111,20 +139,21 @@ function withExhibitionCleared(entries: RaceEntry[]): RaceEntry[] {
 }
 
 export function raceSummaryForScenario(scenario: MockScenario): RaceSummary {
+  const summary = currentSummary();
   if (scenario === 'before_exhibition') {
-    return { ...baseSummary, prediction_status: 'pending' };
+    return { ...summary, prediction_status: 'pending' };
   }
   if (scenario === 'withdrawn') {
-    return { ...baseSummary, prediction_status: 'unavailable' };
+    return { ...summary, prediction_status: 'unavailable' };
   }
   if (scenario === 'cancelled') {
     return {
-      ...baseSummary,
+      ...summary,
       race_status: '中止',
       prediction_status: 'unavailable',
     };
   }
-  return baseSummary;
+  return summary;
 }
 
 export function raceDetailForScenario(scenario: MockScenario): RaceDetail {
@@ -233,14 +262,7 @@ export function raceDetailForScenario(scenario: MockScenario): RaceDetail {
         first_place_probabilities:
           predictionFixture.data.first_place_probabilities,
       },
-      analysis: {
-        status: 'ready',
-        payload: {
-          summary: '1号艇の1着確率が高い。',
-          observations: ['展示タイムは1号艇が速い。'],
-          limitations: ['本番進入は未確定。'],
-        },
-      },
+      analysis: detailAnalysisForScenario(scenario, 'pred_001'),
     };
   }
 
@@ -263,13 +285,6 @@ export function raceDetailForScenario(scenario: MockScenario): RaceDetail {
       trifectas: topPredictionTrifectas(5),
       first_place_probabilities: predictionFixture.data.first_place_probabilities,
     },
-    analysis: {
-      status: 'ready',
-      payload: {
-        summary: '1号艇の1着確率が高い。',
-        observations: ['展示タイムは1号艇が速い。'],
-        limitations: ['本番進入は未確定。'],
-      },
-    },
+    analysis: detailAnalysisForScenario(scenario, 'pred_001'),
   };
 }
