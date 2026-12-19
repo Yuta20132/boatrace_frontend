@@ -1,4 +1,5 @@
 import { Table, Text } from '@mantine/core';
+import { Link, useSearchParams } from 'react-router';
 import { BoatBadge } from '../../components/BoatBadge';
 import {
   formatAverageStartTiming,
@@ -16,6 +17,15 @@ import {
 } from './entryDisplay';
 import styles from './EntryTable.module.css';
 
+function racerPageTo(racerNumber: string, scenario: string | null): string {
+  const params = new URLSearchParams();
+  if (scenario) {
+    params.set('scenario', scenario);
+  }
+  const query = params.toString();
+  return query ? `/racers/${racerNumber}?${query}` : `/racers/${racerNumber}`;
+}
+
 type EntryTableProps = {
   entries: RaceEntry[];
   firstPlaceProbabilities: number[] | null;
@@ -27,6 +37,8 @@ export function EntryTable({
 }: EntryTableProps) {
   const rows = rowsForSixBoats(entries);
   const fastestBoats = fastestExhibitionBoats(rows);
+  const [searchParams] = useSearchParams();
+  const scenario = searchParams.get('scenario');
 
   return (
     <Table.ScrollContainer minWidth={640} type="native" className={styles.scroll}>
@@ -59,11 +71,20 @@ export function EntryTable({
               <Table.Tr key={row.entry_number}>
                 <Table.Td className={styles.sticky}>
                   <BoatBadge entryNumber={row.entry_number} />{' '}
-                  <Text span>
-                    {entry
-                      ? `${entry.racer_name} (${entry.racer_number})`
-                      : '—'}
-                  </Text>
+                  {entry ? (
+                    <Text span>
+                      <Link to={racerPageTo(entry.racer_number, scenario)}>
+                        {entry.racer_name}
+                      </Link>
+                      {' ('}
+                      <Link to={racerPageTo(entry.racer_number, scenario)}>
+                        {entry.racer_number}
+                      </Link>
+                      {')'}
+                    </Text>
+                  ) : (
+                    <Text span>—</Text>
+                  )}
                   {withdrawn ? (
                     <Text span className={styles.withdrawn}>
                       {' '}

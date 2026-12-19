@@ -13,6 +13,7 @@ import {
 } from './asOfView';
 import { oddsItemsForScenario, trifectasForLimit } from './predictionCatalog';
 import { mockRacesForDate } from './raceListFixtures';
+import { mockRacerByNumber } from './racerFixtures';
 import {
   isMockRaceId,
   parseMockScenario,
@@ -45,6 +46,16 @@ export const handlers = [
       data: races,
       meta: { date },
     });
+  }),
+  http.get('/api/v1/racers/:racerNumber', ({ params }) => {
+    const racer = mockRacerByNumber(String(params.racerNumber));
+    if (!racer) {
+      return HttpResponse.json(
+        { error: { code: 'not_found', message: '対象が見つかりません。' } },
+        { status: 404 },
+      );
+    }
+    return HttpResponse.json({ data: racer, meta: {} });
   }),
   http.get('/api/v1/races/:raceId', ({ params, request }) => {
     const raceId = String(params.raceId);

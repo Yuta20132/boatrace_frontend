@@ -1,8 +1,18 @@
 import { screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { renderWithMantine } from '../../test/render';
 import type { RaceEntry } from './api';
 import { EntryTable } from './EntryTable';
+
+function renderEntryTable(
+  ui: Parameters<typeof renderWithMantine>[0],
+  initialEntry = '/',
+) {
+  return renderWithMantine(
+    <MemoryRouter initialEntries={[initialEntry]}>{ui}</MemoryRouter>,
+  );
+}
 
 const entries: RaceEntry[] = [
   {
@@ -69,7 +79,7 @@ const entries: RaceEntry[] = [
 
 describe('EntryTable', () => {
   it('compares six boats and keeps missing, zero, withdrawn, and unpublished distinct', () => {
-    renderWithMantine(
+    renderEntryTable(
       <EntryTable
         entries={entries}
         firstPlaceProbabilities={[0.52, 0.15, 0.18, 0.08, 0.04, 0.03]}
@@ -78,7 +88,15 @@ describe('EntryTable', () => {
 
     expect(screen.getByLabelText('1号艇')).toBeVisible();
     expect(screen.getByLabelText('6号艇')).toBeVisible();
-    expect(screen.getByText('山田太郎 (4001)')).toBeVisible();
+    expect(screen.getByRole('link', { name: '山田太郎' })).toBeVisible();
+    expect(screen.getByRole('link', { name: '山田太郎' })).toHaveAttribute(
+      'href',
+      '/racers/4001',
+    );
+    expect(screen.getByRole('link', { name: '4001' })).toHaveAttribute(
+      'href',
+      '/racers/4001',
+    );
     expect(screen.getByText('F.02')).toBeVisible();
     expect(screen.getByText('0.00')).toBeVisible();
     expect(screen.getAllByText('—').length).toBeGreaterThan(0);
@@ -90,7 +108,7 @@ describe('EntryTable', () => {
   });
 
   it('marks unpublished boat rows separately from withdrawn boats', () => {
-    renderWithMantine(
+    renderEntryTable(
       <EntryTable
         entries={entries.filter((entry) => entry.entry_number !== 5)}
         firstPlaceProbabilities={[0.52, 0.15, 0.18, 0.08, 0.04, 0.03]}
@@ -112,7 +130,7 @@ describe('EntryTable', () => {
           : entry,
     );
 
-    renderWithMantine(
+    renderEntryTable(
       <EntryTable
         entries={complete}
         firstPlaceProbabilities={[0.52, 0.15, 0.18, 0.08, 0.04, 0.03]}
@@ -120,5 +138,20 @@ describe('EntryTable', () => {
     );
 
     expect(screen.getAllByText('最速')).toHaveLength(2);
+  });
+
+  it('keeps the mock scenario on the racer links', () => {
+    renderEntryTable(
+      <EntryTable
+        entries={entries}
+        firstPlaceProbabilities={[0.52, 0.15, 0.18, 0.08, 0.04, 0.03]}
+      />,
+      '/races/48201?tab=overview&scenario=before_exhibition',
+    );
+
+    expect(screen.getByRole('link', { name: '山田太郎' })).toHaveAttribute(
+      'href',
+      '/racers/4001?scenario=before_exhibition',
+    );
   });
 });

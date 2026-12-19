@@ -39,6 +39,11 @@ function meetingDates(now: Date): Set<string> {
   return dates;
 }
 
+/** Dates that the mock race list can return a meeting for. */
+export function mockMeetingDates(now: Date = new Date()): string[] {
+  return [...meetingDates(now)].sort();
+}
+
 export function mockRacesForDate(
   date: string | null,
   stadiumNumber: string | null,

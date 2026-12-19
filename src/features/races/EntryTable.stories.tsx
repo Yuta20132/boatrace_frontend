@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { MemoryRouter } from 'react-router';
 import type { RaceEntry } from './api';
 import { EntryTable } from './EntryTable';
 
@@ -68,6 +69,13 @@ const entries: RaceEntry[] = [
 const meta = {
   title: 'races/EntryTable',
   component: EntryTable,
+  decorators: [
+    (Story) => (
+      <MemoryRouter>
+        <Story />
+      </MemoryRouter>
+    ),
+  ],
 } satisfies Meta<typeof EntryTable>;
 
 export default meta;
