@@ -14,6 +14,13 @@ export type ApiFailure = {
 
 const API_PREFIX = '/api/v1';
 
+function mockScenarioParam(): string | null {
+  if (import.meta.env.VITE_USE_MOCKS !== 'true' || typeof window === 'undefined') {
+    return null;
+  }
+  return new URLSearchParams(window.location.search).get('scenario');
+}
+
 export async function apiGet<T>(
   path: string,
   options: {
@@ -28,6 +35,11 @@ export async function apiGet<T>(
       continue;
     }
     url.searchParams.set(key, String(value));
+  }
+
+  const scenario = mockScenarioParam();
+  if (scenario) {
+    url.searchParams.set('scenario', scenario);
   }
 
   const response = await fetch(url, {

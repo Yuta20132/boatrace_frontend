@@ -23,16 +23,35 @@ export type RaceEntry = {
   exhibition_st: number | null;
   exhibition_course: number | null;
   exhibition_time_sec: number | null;
+  /**
+   * Provisional mock flag. The frontend design document does not name a
+   * withdrawn field, so this is not the API contract.
+   */
+  withdrawn_provisional?: boolean | null;
+};
+
+/**
+ * Provisional mock flags. The frontend design document distinguishes
+ * cancelled, stabilizer, and entry-fixed conditions, but it does not name
+ * the response fields. These keys are not the API contract.
+ */
+export type ProvisionalRaceConditions = {
+  cancelled?: boolean | null;
+  stabilizer?: boolean | null;
+  entry_fixed?: boolean | null;
+};
+
+export type RaceWeather = {
+  wind_speed_mps: number | null;
+  wave_height_cm: number | null;
+  water_temperature_c: number | null;
 };
 
 export type RaceDetail = RaceSummary & {
   prediction_id: string | null;
   entries: RaceEntry[];
-  weather: {
-    wind_speed_mps: number | null;
-    wave_height_cm: number | null;
-    water_temperature_c: number | null;
-  };
+  weather: RaceWeather;
+  conditions_provisional?: ProvisionalRaceConditions | null;
   prediction: {
     prediction_id: string;
     trifectas: { combination: number[]; probability: number }[];

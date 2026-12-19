@@ -1,0 +1,61 @@
+.page {
+  overflow-x: hidden;
+}
+
+.header {
+  background: var(--mantine-color-body);
+}
+
+.overview {
+  display: grid;
+  gap: 1rem;
+}
+
+.main,
+.top,
+.analysis {
+  min-width: 0;
+}
+
+@media (max-width: 61.99em) {
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding-bottom: 0.5rem;
+  }
+
+  .top {
+    order: 1;
+  }
+
+  .main {
+    order: 2;
+  }
+
+  .analysis {
+    order: 3;
+  }
+}
+
+@media (min-width: 62em) {
+  .overview {
+    grid-template-columns: minmax(0, 3fr) minmax(16rem, 2fr);
+    align-items: start;
+  }
+
+  .main {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  .top {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .analysis {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}

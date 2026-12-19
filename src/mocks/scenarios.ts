@@ -12,3 +12,11 @@ export const scenarios = [
 export type ScenarioName = (typeof scenarios)[number];
 
 export const defaultScenario: ScenarioName | 'ready' = 'ready';
+
+export const phase2MockScenarios = [
+  'ready',
+  'before_exhibition',
+  'withdrawn',
+  'conditions_unfetched',
+  'cancelled',
+] as const;

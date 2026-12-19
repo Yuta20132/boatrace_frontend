@@ -25,6 +25,7 @@ export function RaceListPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const date = searchParams.get('date') ?? todayInJapan();
   const stadium = parseStadium(searchParams.get('stadium'));
+  const scenario = searchParams.get('scenario');
 
   useEffect(() => {
     if (searchParams.get('date') && searchParams.get('stadium')) {
@@ -42,7 +43,7 @@ export function RaceListPage() {
   });
 
   const racesQuery = useQuery({
-    queryKey: keys.races(date, stadium),
+    queryKey: [...keys.races(date, stadium), scenario],
     queryFn: ({ signal }) => fetchRaces(date, stadium, signal),
   });
 
