@@ -18,7 +18,13 @@ export function BoatBadge({ entryNumber }: BoatBadgeProps) {
   const textColor = entryNumber === 1 || entryNumber === 5 ? 'dark' : 'white';
 
   return (
-    <Badge color={color} variant="filled" c={textColor} aria-label={`${entryNumber}号艇`}>
+    <Badge
+      color={color}
+      variant="filled"
+      c={textColor}
+      aria-label={`${entryNumber}号艇`}
+      style={entryNumber === 1 ? { border: '1px solid #868e96' } : undefined}
+    >
       {entryNumber}
     </Badge>
   );

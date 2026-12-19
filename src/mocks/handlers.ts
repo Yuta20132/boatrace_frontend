@@ -1,106 +1,16 @@
 import { http, HttpResponse } from 'msw';
 import predictionFixture from './fixtures/prediction-pred_001-limit-1.json';
+import {
+  parseMockScenario,
+  raceDetailForScenario,
+  raceSummaryForScenario,
+} from './raceFixtures';
 
-const stadiums = [
-  { stadium_number: 24, name: '大村' },
-];
+const stadiums = [{ stadium_number: 24, name: '大村' }];
 
-const races = [
-  {
-    race_id: '48201',
-    stadium_number: 24,
-    stadium_name: '大村',
-    race_number: 12,
-    closing_at_utc: '2026-12-19T11:40:00Z',
-    race_status: '販売中',
-    prediction_status: 'ready',
-  },
-];
-
-const raceDetail = {
-  race_id: '48201',
-  stadium_number: 24,
-  stadium_name: '大村',
-  race_number: 12,
-  closing_at_utc: '2026-12-19T11:40:00Z',
-  race_status: '販売中',
-  prediction_status: 'ready',
-  prediction_id: 'pred_001',
-  entries: [
-    {
-      entry_number: 1,
-      racer_name: '山田太郎',
-      racer_number: '4001',
-      average_st: 0.15,
-      exhibition_st: 0.12,
-      exhibition_course: 1,
-      exhibition_time_sec: 6.72,
-    },
-    {
-      entry_number: 2,
-      racer_name: '佐藤花子',
-      racer_number: '4002',
-      average_st: 0.16,
-      exhibition_st: -0.02,
-      exhibition_course: 2,
-      exhibition_time_sec: 6.8,
-    },
-    {
-      entry_number: 3,
-      racer_name: '鈴木一郎',
-      racer_number: '4003',
-      average_st: 0.14,
-      exhibition_st: 0,
-      exhibition_course: 3,
-      exhibition_time_sec: 6.75,
-    },
-    {
-      entry_number: 4,
-      racer_name: '高橋次郎',
-      racer_number: '4004',
-      average_st: 0.18,
-      exhibition_st: null,
-      exhibition_course: null,
-      exhibition_time_sec: null,
-    },
-    {
-      entry_number: 5,
-      racer_name: '伊藤三郎',
-      racer_number: '4005',
-      average_st: 0.17,
-      exhibition_st: 0.14,
-      exhibition_course: 5,
-      exhibition_time_sec: 6.81,
-    },
-    {
-      entry_number: 6,
-      racer_name: '渡辺四郎',
-      racer_number: '4006',
-      average_st: 0.19,
-      exhibition_st: 0.11,
-      exhibition_course: 6,
-      exhibition_time_sec: 6.79,
-    },
-  ],
-  weather: {
-    wind_speed_mps: 3,
-    wave_height_cm: 2,
-    water_temperature_c: 14.5,
-  },
-  prediction: {
-    prediction_id: 'pred_001',
-    trifectas: predictionFixture.data.trifectas,
-    first_place_probabilities: predictionFixture.data.first_place_probabilities,
-  },
-  analysis: {
-    status: 'ready',
-    payload: {
-      summary: '1号艇の1着確率が高い。',
-      observations: ['展示タイムは1号艇が速い。'],
-      limitations: ['本番進入は未確定。'],
-    },
-  },
-};
+function scenarioFrom(request: Request) {
+  return parseMockScenario(new URL(request.url).searchParams.get('scenario'));
+}
 
 export const handlers = [
   http.get('/api/v1/stadiums', () =>
@@ -109,6 +19,7 @@ export const handlers = [
   http.get('/api/v1/races', ({ request }) => {
     const url = new URL(request.url);
     const stadiumNumber = url.searchParams.get('stadium_number');
+    const races = [raceSummaryForScenario(scenarioFrom(request))];
     const filtered =
       stadiumNumber === null
         ? races
@@ -119,7 +30,7 @@ export const handlers = [
       meta: { date: url.searchParams.get('date') },
     });
   }),
-  http.get('/api/v1/races/:raceId', ({ params }) => {
+  http.get('/api/v1/races/:raceId', ({ params, request }) => {
     if (params.raceId !== '48201') {
       return HttpResponse.json(
         { error: { code: 'not_found', message: '対象が見つかりません。' } },
@@ -127,16 +38,21 @@ export const handlers = [
       );
     }
     return HttpResponse.json({
-      data: raceDetail,
+      data: raceDetailForScenario(scenarioFrom(request)),
       meta: { as_of: null },
     });
   }),
-  http.get('/api/v1/races/:raceId/predictions', () =>
-    HttpResponse.json({
-      data: { prediction_id: 'pred_001', prediction_status: 'ready' },
+  http.get('/api/v1/races/:raceId/predictions', ({ request }) => {
+    const summary = raceSummaryForScenario(scenarioFrom(request));
+    return HttpResponse.json({
+      data: {
+        prediction_id:
+          summary.prediction_status === 'ready' ? 'pred_001' : null,
+        prediction_status: summary.prediction_status,
+      },
       meta: {},
-    }),
-  ),
+    });
+  }),
   http.get('/api/v1/predictions/:predictionId', ({ request, params }) => {
     if (params.predictionId !== 'pred_001') {
       return HttpResponse.json(
@@ -151,12 +67,13 @@ export const handlers = [
       meta: { ...predictionFixture.meta, limit },
     });
   }),
-  http.get('/api/v1/predictions/:predictionId/analysis', () =>
-    HttpResponse.json({
-      data: raceDetail.analysis,
+  http.get('/api/v1/predictions/:predictionId/analysis', ({ request }) => {
+    const detail = raceDetailForScenario(scenarioFrom(request));
+    return HttpResponse.json({
+      data: detail.analysis,
       meta: {},
-    }),
-  ),
+    });
+  }),
   http.get('/api/v1/predictions/:predictionId/evidence', () =>
     HttpResponse.json({
       data: [

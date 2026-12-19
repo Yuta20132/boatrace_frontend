@@ -1,4 +1,4 @@
-import { Container, Group, Skeleton, Stack, Tabs, Text } from '@mantine/core';
+import { Alert, Container, Skeleton, Stack, Tabs, Text } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router';
 import { keys } from '../api/queryKeys';
@@ -11,8 +11,12 @@ import { TopCombinations } from '../features/predictions/TopCombinations';
 import { TrifectaTable } from '../features/predictions/TrifectaTable';
 import { fetchRaceDetail } from '../features/races/api';
 import { EntryTable } from '../features/races/EntryTable';
+import { RaceConditions } from '../features/races/RaceConditions';
 import { RaceHeader } from '../features/races/RaceHeader';
+import { WeatherSummary } from '../features/races/WeatherSummary';
+import { withdrawnBoatNumbers } from '../features/races/entryDisplay';
 import { ResultSection } from '../features/results/ResultSection';
+import styles from './RaceDetailPage.module.css';
 
 const tabs = ['overview', 'trifectas', 'result'] as const;
 
@@ -21,6 +25,7 @@ export function RaceDetailPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get('tab') ?? 'overview';
   const asOf = searchParams.get('as_of');
+  const scenario = searchParams.get('scenario');
   const tab = tabs.includes(requestedTab as (typeof tabs)[number])
     ? requestedTab
     : 'overview';
@@ -32,18 +37,22 @@ export function RaceDetailPage() {
   }
 
   const detailQuery = useQuery({
-    queryKey: keys.detail(raceId, asOf),
+    queryKey: [...keys.detail(raceId, asOf), scenario],
     queryFn: ({ signal }) => fetchRaceDetail(raceId, asOf, signal),
     enabled: Boolean(raceId),
   });
 
   const predictionId = detailQuery.data?.data.prediction_id ?? null;
+  const predictionStatus = detailQuery.data?.data.prediction_status ?? null;
 
   const predictionQuery = useQuery({
-    queryKey: keys.prediction(predictionId ?? '', asOf, tab === 'trifectas' ? 120 : 5),
+    queryKey: [...keys.prediction(predictionId ?? '', asOf, tab === 'trifectas' ? 120 : 5), scenario],
     queryFn: ({ signal }) =>
       fetchPrediction(predictionId ?? '', tab === 'trifectas' ? 120 : 5, asOf, signal),
-    enabled: Boolean(predictionId) && (tab === 'overview' || tab === 'trifectas'),
+    enabled:
+      Boolean(predictionId) &&
+      predictionStatus === 'ready' &&
+      (tab === 'overview' || tab === 'trifectas'),
   });
 
   const oddsQuery = useQuery({
@@ -54,7 +63,7 @@ export function RaceDetailPage() {
 
   if (detailQuery.isPending) {
     return (
-      <Container py="md">
+      <Container py="md" size="xl">
         <Skeleton height={240} />
       </Container>
     );
@@ -62,28 +71,54 @@ export function RaceDetailPage() {
 
   if (detailQuery.isError || !detailQuery.data) {
     return (
-      <Container py="md">
+      <Container py="md" size="xl">
         <FetchError error={detailQuery.error} onRetry={() => void detailQuery.refetch()} />
       </Container>
     );
   }
 
   const detail = detailQuery.data.data;
-  const trifectas = predictionQuery.data?.data.trifectas ?? detail.prediction?.trifectas ?? [];
+  const showPrediction = detail.prediction_status === 'ready';
+  const trifectas = showPrediction
+    ? (predictionQuery.data?.data.trifectas ?? detail.prediction?.trifectas ?? [])
+    : [];
   const joined = joinOdds(trifectas, oddsQuery.data?.data.items ?? []);
+  const firstPlaceProbabilities = showPrediction
+    ? (predictionQuery.data?.data.first_place_probabilities ??
+      detail.prediction?.first_place_probabilities ??
+      null)
+    : null;
+  const withdrawnBoats = withdrawnBoatNumbers(detail.entries);
 
   return (
-    <Container py="md">
+    <Container py="md" size="xl" className={styles.page}>
       <Stack>
         <Link to="/races">開催一覧へ戻る</Link>
-        <RaceHeader
-          stadiumName={detail.stadium_name}
-          raceNumber={detail.race_number}
-          closingAtUtc={detail.closing_at_utc}
-          raceStatus={detail.race_status}
-          asOf={asOf}
-          updatedAtUtc={detailQuery.dataUpdatedAt ? new Date(detailQuery.dataUpdatedAt).toISOString() : null}
-        />
+        <div className={styles.header}>
+          <RaceHeader
+            stadiumName={detail.stadium_name}
+            raceNumber={detail.race_number}
+            closingAtUtc={detail.closing_at_utc}
+            raceStatus={detail.race_status}
+            asOf={asOf}
+            updatedAtUtc={detailQuery.dataUpdatedAt ? new Date(detailQuery.dataUpdatedAt).toISOString() : null}
+          />
+        </div>
+        {detail.conditions_provisional?.cancelled === true ? (
+          <Alert color="red">このレースは中止です。</Alert>
+        ) : null}
+        {withdrawnBoats.length > 0 ? (
+          <Alert color="orange">
+            {withdrawnBoats.map((entryNumber) => `${entryNumber}号艇`).join('、')}
+            が欠場です。
+          </Alert>
+        ) : null}
+        {detail.prediction_status === 'pending' ? (
+          <Alert>予測待ち</Alert>
+        ) : null}
+        {detail.prediction_status === 'unavailable' ? (
+          <Alert color="yellow">このレースの予測は利用できません。</Alert>
+        ) : null}
         <Tabs
           value={tab}
           onChange={(value) => {
@@ -98,32 +133,36 @@ export function RaceDetailPage() {
             <Tabs.Tab value="result">確定結果</Tabs.Tab>
           </Tabs.List>
           <Tabs.Panel value="overview" pt="md">
-            <Group align="start" grow preventGrowOverflow={false} wrap="wrap">
-              <Stack>
-                <Text>
-                  風速 {detail.weather.wind_speed_mps ?? '—'} / 波高{' '}
-                  {detail.weather.wave_height_cm ?? '—'} / 水温{' '}
-                  {detail.weather.water_temperature_c ?? '—'}
-                </Text>
+            <div className={styles.overview}>
+              <Stack className={styles.main}>
+                <WeatherSummary weather={detail.weather} />
+                <RaceConditions
+                  conditions={detail.conditions_provisional}
+                  entries={detail.entries}
+                />
                 <EntryTable
                   entries={detail.entries}
-                  firstPlaceProbabilities={
-                    predictionQuery.data?.data.first_place_probabilities ??
-                    detail.prediction?.first_place_probabilities ??
-                    null
-                  }
+                  firstPlaceProbabilities={firstPlaceProbabilities}
                 />
               </Stack>
-              <Stack>
-                <TopCombinations trifectas={trifectas} />
+              <div className={styles.top}>
+                {showPrediction ? (
+                  <TopCombinations trifectas={trifectas} />
+                ) : detail.prediction_status === 'pending' ? (
+                  <Text>予測待ちのため上位組番はありません</Text>
+                ) : (
+                  <Text>予測を表示できません</Text>
+                )}
+              </div>
+              <div className={styles.analysis}>
                 <AnalysisSection
                   status={detail.analysis?.status ?? null}
                   summary={detail.analysis?.payload?.summary ?? null}
                   observations={detail.analysis?.payload?.observations ?? []}
                   limitations={detail.analysis?.payload?.limitations ?? []}
                 />
-              </Stack>
-            </Group>
+              </div>
+            </div>
           </Tabs.Panel>
           <Tabs.Panel value="trifectas" pt="md">
             {oddsQuery.isError ? (

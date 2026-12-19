@@ -1,5 +1,5 @@
 import { Table, Text } from '@mantine/core';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { formatJapanTime } from '../../lib/datetime';
 import type { RaceSummary } from './api';
 
@@ -8,6 +8,9 @@ type RaceListProps = {
 };
 
 export function RaceList({ races }: RaceListProps) {
+  const [searchParams] = useSearchParams();
+  const scenario = searchParams.get('scenario');
+
   if (races.length === 0) {
     return <Text>この日は開催がありません</Text>;
   }
@@ -24,19 +27,25 @@ export function RaceList({ races }: RaceListProps) {
         </Table.Tr>
       </Table.Thead>
       <Table.Tbody>
-        {races.map((race) => (
-          <Table.Tr key={race.race_id}>
-            <Table.Td>{race.stadium_name}</Table.Td>
-            <Table.Td>
-              <Link to={`/races/${race.race_id}?tab=overview`}>
-                {race.race_number}R
-              </Link>
-            </Table.Td>
-            <Table.Td>{formatJapanTime(race.closing_at_utc)}</Table.Td>
-            <Table.Td>{race.race_status}</Table.Td>
-            <Table.Td>{race.prediction_status}</Table.Td>
-          </Table.Tr>
-        ))}
+        {races.map((race) => {
+          const params = new URLSearchParams({ tab: 'overview' });
+          if (scenario) {
+            params.set('scenario', scenario);
+          }
+          return (
+            <Table.Tr key={race.race_id}>
+              <Table.Td>{race.stadium_name}</Table.Td>
+              <Table.Td>
+                <Link to={`/races/${race.race_id}?${params.toString()}`}>
+                  {race.race_number}R
+                </Link>
+              </Table.Td>
+              <Table.Td>{formatJapanTime(race.closing_at_utc)}</Table.Td>
+              <Table.Td>{race.race_status}</Table.Td>
+              <Table.Td>{race.prediction_status}</Table.Td>
+            </Table.Tr>
+          );
+        })}
       </Table.Tbody>
     </Table>
   );

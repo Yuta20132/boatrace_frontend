@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   combinationKey,
+  formatAverageStartTiming,
+  formatConditionFlag,
   formatExhibitionStartTiming,
+  formatExhibitionTime,
   formatProbability,
+  formatWeatherValue,
 } from './formatters';
 import { todayInJapan } from './datetime';
 
@@ -15,6 +19,31 @@ describe('formatters', () => {
     expect(formatExhibitionStartTiming(-0.02)).toBe('F.02');
     expect(formatExhibitionStartTiming(0)).toBe('0.00');
     expect(formatExhibitionStartTiming(null)).toBe('—');
+  });
+
+  it('keeps average start timing separate from exhibition start timing', () => {
+    expect(formatAverageStartTiming(0.15)).toBe('0.15');
+    expect(formatAverageStartTiming(0)).toBe('0.00');
+    expect(formatAverageStartTiming(null)).toBe('—');
+    expect(formatAverageStartTiming(-0.02)).toBe('-0.02');
+  });
+
+  it('formats exhibition time to two decimal places', () => {
+    expect(formatExhibitionTime(6.7)).toBe('6.70');
+    expect(formatExhibitionTime(0)).toBe('0.00');
+    expect(formatExhibitionTime(null)).toBe('—');
+  });
+
+  it('does not treat an unfetched condition as なし', () => {
+    expect(formatConditionFlag(true)).toBe('あり');
+    expect(formatConditionFlag(false)).toBe('なし');
+    expect(formatConditionFlag(null)).toBe('未取得');
+    expect(formatConditionFlag(undefined)).toBe('未取得');
+  });
+
+  it('keeps missing weather distinct from zero', () => {
+    expect(formatWeatherValue(0, 'm/s')).toBe('0m/s');
+    expect(formatWeatherValue(null, 'm/s')).toBe('—');
   });
 
   it('joins combinations with hyphens', () => {

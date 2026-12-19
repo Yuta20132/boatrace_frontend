@@ -1,0 +1,29 @@
+.scroll {
+  max-width: 100%;
+}
+
+.sticky {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--mantine-color-body);
+  white-space: nowrap;
+}
+
+.fastest {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.fastestLabel {
+  margin-left: 0.35rem;
+  font-size: 0.75rem;
+}
+
+.withdrawn {
+  font-weight: 700;
+}
+
+.unpublished {
+  color: var(--mantine-color-dimmed);
+}
