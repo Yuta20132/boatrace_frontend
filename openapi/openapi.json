@@ -1,0 +1,158 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "boatrace frontend stub",
+    "version": "0.0.0",
+    "description": "Placeholder until FastAPI docs/openapi.json is synced. Paths follow boatrace_frontend_design.md section 3. Response bodies beyond the prediction example are provisional."
+  },
+  "paths": {
+    "/api/v1/stadiums": {
+      "get": {
+        "responses": {
+          "200": { "description": "Stadium list" }
+        }
+      }
+    },
+    "/api/v1/races": {
+      "get": {
+        "parameters": [
+          { "name": "date", "in": "query", "schema": { "type": "string" } },
+          { "name": "stadium_number", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Race list" }
+        }
+      }
+    },
+    "/api/v1/races/{race_id}": {
+      "get": {
+        "parameters": [
+          { "name": "race_id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "as_of", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Race detail" }
+        }
+      }
+    },
+    "/api/v1/races/{race_id}/predictions": {
+      "get": {
+        "parameters": [
+          { "name": "race_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Prediction status" }
+        }
+      }
+    },
+    "/api/v1/predictions/{prediction_id}": {
+      "get": {
+        "parameters": [
+          { "name": "prediction_id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer" } },
+          { "name": "as_of", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Prediction distribution",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data", "meta"],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "race_id",
+                        "prediction_id",
+                        "run_id",
+                        "prediction_at_utc",
+                        "published_at_utc",
+                        "first_place_probabilities",
+                        "trifectas"
+                      ],
+                      "properties": {
+                        "race_id": { "type": "string" },
+                        "prediction_id": { "type": "string" },
+                        "run_id": { "type": "string" },
+                        "prediction_at_utc": { "type": "string" },
+                        "published_at_utc": { "type": "string" },
+                        "first_place_probabilities": {
+                          "type": "array",
+                          "items": { "type": "number" }
+                        },
+                        "trifectas": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": ["combination", "probability"],
+                            "properties": {
+                              "combination": {
+                                "type": "array",
+                                "items": { "type": "integer" }
+                              },
+                              "probability": { "type": "number" }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "total": { "type": "integer" },
+                        "limit": { "type": "integer" },
+                        "as_of": { "type": "string" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/predictions/{prediction_id}/analysis": {
+      "get": {
+        "parameters": [
+          { "name": "prediction_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Analysis" }
+        }
+      }
+    },
+    "/api/v1/predictions/{prediction_id}/evidence": {
+      "get": {
+        "parameters": [
+          { "name": "prediction_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Evidence" }
+        }
+      }
+    },
+    "/api/v1/races/{race_id}/odds": {
+      "get": {
+        "parameters": [
+          { "name": "race_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Odds" }
+        }
+      }
+    },
+    "/api/v1/races/{race_id}/result": {
+      "get": {
+        "parameters": [
+          { "name": "race_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Result" }
+        }
+      }
+    }
+  }
+}
