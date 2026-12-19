@@ -17,12 +17,15 @@ import { assignPredictionRanks } from '../features/predictions/combinations';
 import { TopCombinations } from '../features/predictions/TopCombinations';
 import { TrifectaTable } from '../features/predictions/TrifectaTable';
 import { fetchRaceDetail } from '../features/races/api';
+import { AsOfControls } from '../features/races/AsOfControls';
 import { EntryTable } from '../features/races/EntryTable';
 import { RaceConditions } from '../features/races/RaceConditions';
 import { RaceHeader } from '../features/races/RaceHeader';
 import { WeatherSummary } from '../features/races/WeatherSummary';
 import { withdrawnBoatNumbers } from '../features/races/entryDisplay';
+import { fetchRaceResult } from '../features/results/api';
 import { ResultSection } from '../features/results/ResultSection';
+import { parseAsOfParam } from '../lib/asOf';
 import styles from './RaceDetailPage.module.css';
 
 const tabs = ['overview', 'trifectas', 'result'] as const;
@@ -31,11 +34,12 @@ export function RaceDetailPage() {
   const { raceId = '' } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get('tab') ?? 'overview';
-  const asOf = searchParams.get('as_of');
+  const asOf = parseAsOfParam(searchParams.get('as_of'));
   const scenario = searchParams.get('scenario');
   const tab = tabs.includes(requestedTab as (typeof tabs)[number])
     ? requestedTab
     : 'overview';
+  const predictionLimit = tab === 'overview' ? 5 : 120;
   const [evidenceOpened, setEvidenceOpened] = useState(false);
   const [selectedEvidenceIds, setSelectedEvidenceIds] = useState<string[]>([]);
   const evidenceTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -50,13 +54,19 @@ export function RaceDetailPage() {
   const predictionStatus = detailQuery.data?.data.prediction_status ?? null;
 
   const predictionQuery = useQuery({
-    queryKey: [...keys.prediction(predictionId ?? '', asOf, tab === 'trifectas' ? 120 : 5), scenario],
+    queryKey: [...keys.prediction(predictionId ?? '', asOf, predictionLimit), scenario],
     queryFn: ({ signal }) =>
-      fetchPrediction(predictionId ?? '', tab === 'trifectas' ? 120 : 5, asOf, signal),
+      fetchPrediction(predictionId ?? '', predictionLimit, asOf, signal),
     enabled:
       Boolean(predictionId) &&
       predictionStatus === 'ready' &&
-      (tab === 'overview' || tab === 'trifectas'),
+      (tab === 'overview' || tab === 'trifectas' || tab === 'result'),
+  });
+
+  const resultQuery = useQuery({
+    queryKey: [...keys.result(raceId), scenario],
+    queryFn: ({ signal }) => fetchRaceResult(raceId, signal),
+    enabled: Boolean(raceId) && tab === 'result' && !asOf,
   });
 
   const oddsQuery = useQuery({
@@ -146,6 +156,22 @@ export function RaceDetailPage() {
             raceStatus={detail.race_status}
             asOf={asOf}
             updatedAtUtc={detailQuery.dataUpdatedAt ? new Date(detailQuery.dataUpdatedAt).toISOString() : null}
+          />
+          <AsOfControls
+            asOf={asOf}
+            onSelectAsOf={(nextAsOf) => {
+              const params = new URLSearchParams(searchParams);
+              params.set('as_of', nextAsOf);
+              if (params.get('tab') === 'result') {
+                params.set('tab', 'overview');
+              }
+              setSearchParams(params);
+            }}
+            onReturnToLatest={() => {
+              const params = new URLSearchParams(searchParams);
+              params.delete('as_of');
+              setSearchParams(params);
+            }}
           />
         </div>
         {detail.conditions_provisional?.cancelled === true ? (
@@ -268,12 +294,31 @@ export function RaceDetailPage() {
                   rows={joined}
                   oddsPending={oddsQuery.isPending}
                   oddsUnavailable={oddsQuery.isError}
+                  oddsSortLabel={
+                    asOf ? '指定時点の倍率で並べ替え' : '最新倍率で並べ替え'
+                  }
                 />
               </Stack>
             )}
           </Tabs.Panel>
           <Tabs.Panel value="result" pt="md">
-            <ResultSection status={asOf ? null : 'pending'} />
+            {resultQuery.isPending ? (
+              <Skeleton height={160} />
+            ) : resultQuery.isError ? (
+              <FetchError
+                error={resultQuery.error}
+                onRetry={() => void resultQuery.refetch()}
+              />
+            ) : (
+              <ResultSection
+                result={resultQuery.data?.data ?? null}
+                rankedTrifectas={
+                  predictionQuery.data?.data.trifectas
+                    ? assignPredictionRanks(predictionQuery.data.data.trifectas)
+                    : null
+                }
+              />
+            )}
           </Tabs.Panel>
         </Tabs>
         <EvidenceDrawer

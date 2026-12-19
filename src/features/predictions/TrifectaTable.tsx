@@ -15,6 +15,7 @@ type TrifectaTableProps = {
   rows: TrifectaRow[];
   oddsPending?: boolean;
   oddsUnavailable?: boolean;
+  oddsSortLabel?: string;
 };
 
 function CombinationDisplay({ combination }: { combination: number[] }) {
@@ -49,6 +50,7 @@ export function TrifectaTable({
   rows,
   oddsPending = false,
   oddsUnavailable = false,
+  oddsSortLabel = '最新倍率で並べ替え',
 }: TrifectaTableProps) {
   const [query, setQuery] = useState('');
   const [firstPlace, setFirstPlace] = useState<number | null>(null);
@@ -131,7 +133,7 @@ export function TrifectaTable({
                     onClick={() => toggleSort('odds')}
                     disabled={oddsPending}
                   >
-                    最新倍率で並べ替え
+                    {oddsSortLabel}
                   </button>
                 </Table.Th>
               </Table.Tr>

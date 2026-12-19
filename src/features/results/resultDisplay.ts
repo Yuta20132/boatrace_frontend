@@ -1,0 +1,103 @@
+import { combinationKey } from '../../lib/formatters';
+import type { RankedCombination } from '../predictions/combinations';
+import type { ProvisionalResultEntry } from './api';
+
+export function trifectaCombinationsFromFinish(
+  entries: readonly ProvisionalResultEntry[],
+): number[][] {
+  const ranked = entries
+    .filter((entry) => entry.finish_place_provisional !== null)
+    .slice()
+    .sort((left, right) => {
+      const placeDiff =
+        (left.finish_place_provisional ?? 0) -
+        (right.finish_place_provisional ?? 0);
+      if (placeDiff !== 0) {
+        return placeDiff;
+      }
+      return left.entry_number - right.entry_number;
+    });
+
+  if (ranked.length < 3) {
+    return [];
+  }
+
+  const combinations: number[][] = [];
+
+  function fill(prefix: number[], startIndex: number) {
+    if (prefix.length === 3) {
+      combinations.push([...prefix]);
+      return;
+    }
+    const remainingSlots = 3 - prefix.length;
+    const next = ranked[startIndex];
+    if (!next) {
+      return;
+    }
+    const place = next.finish_place_provisional;
+    const group = ranked.filter(
+      (entry) => entry.finish_place_provisional === place,
+    );
+    if (group.length === 1) {
+      fill([...prefix, group[0]!.entry_number], startIndex + 1);
+      return;
+    }
+
+    const unused = group.filter(
+      (entry) => !prefix.includes(entry.entry_number),
+    );
+    if (unused.length === 0) {
+      fill(prefix, startIndex + group.length);
+      return;
+    }
+    if (unused.length <= remainingSlots && group.length >= remainingSlots) {
+      permute(unused.map((entry) => entry.entry_number), remainingSlots, (picked) => {
+        combinations.push([...prefix, ...picked]);
+      });
+      return;
+    }
+    for (const boat of unused) {
+      fill([...prefix, boat.entry_number], startIndex);
+    }
+  }
+
+  fill([], 0);
+
+  const unique = new Map<string, number[]>();
+  for (const combination of combinations) {
+    unique.set(combinationKey(combination), combination);
+  }
+  return [...unique.values()];
+}
+
+function permute(
+  boats: number[],
+  length: number,
+  visit: (picked: number[]) => void,
+  prefix: number[] = [],
+) {
+  if (prefix.length === length) {
+    visit(prefix);
+    return;
+  }
+  for (const boat of boats) {
+    if (prefix.includes(boat)) {
+      continue;
+    }
+    permute(boats, length, visit, [...prefix, boat]);
+  }
+}
+
+export function predictionRankForCombination(
+  ranked: readonly RankedCombination[] | null,
+  combination: readonly number[],
+): number | null {
+  if (!ranked || ranked.length < 120) {
+    return null;
+  }
+  const key = combinationKey(combination);
+  return (
+    ranked.find((item) => combinationKey(item.combination) === key)?.rank ??
+    null
+  );
+}

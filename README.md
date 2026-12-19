@@ -34,8 +34,12 @@ VITE_USE_MOCKS=true npm run dev
 - 解説失敗: `/races/48201?tab=overview&scenario=analysis_failed`
 - 解説の代替表示: `/races/48201?tab=overview&scenario=analysis_fallback`
 - 根拠欠測: `/races/48201?tab=overview&scenario=evidence_missing`
+- 過去時点（解説公開前）: `/races/48201?tab=overview&as_of=2026-12-19T11:35:08Z`
+- 過去時点（解説公開後）: `/races/48201?tab=overview&as_of=2026-12-19T11:36:00Z`
+- 過去表示: `/races/48201?tab=overview&scenario=historical&as_of=2026-12-19T11:35:08Z`
+- 同着結果: `/races/48201?tab=result&scenario=result_tie`
 
-中止・欠場・安定板・進入固定のモック項目名は設計書に無いため仮置きです。オッズの `combination`、`odds`、`source_updated_at_utc`、取得時刻、`is_closing` もフロント側の提案であり、API契約ではありません。解説と根拠の応答形も、欠けている設計書では未確定のため仮置きです。モックの締切は 20:40 JST のまま、解説ポーリングを確認できるよう当日または翌日の開いた時刻にしています。
+中止・欠場・安定板・進入固定のモック項目名は設計書に無いため仮置きです。オッズの `combination`、`odds`、`source_updated_at_utc`、取得時刻、`is_closing` もフロント側の提案であり、API契約ではありません。解説と根拠の応答形も、欠けている設計書では未確定のため仮置きです。確定結果の `status`、`entries`、`payouts`、`refund_entries` はフロント側の提案で、着順・本番ST・決まり手・払戻の項目名も仮置きであり、API契約ではありません。モックの締切は 20:40 JST のまま、解説ポーリングを確認できるよう当日または翌日の開いた時刻にしています。過去表示の `historical` だけは設計例の 2026-12-19 20:40 JST を使います。最新表示では `as_of` を送りません。
 
 その他のコマンド:
 

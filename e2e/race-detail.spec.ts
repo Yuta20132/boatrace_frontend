@@ -191,6 +191,128 @@ test('opens evidence in a drawer and shows missing evidence without exhibition f
   await expect(page.getByRole('dialog', { name: '根拠' }).getByText('値 6.72 sec')).toHaveCount(0);
 });
 
+test('does not send as_of in latest mode', async ({ page }) => {
+  const apiRequests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/api/v1/')) {
+      apiRequests.push(request.url());
+    }
+  });
+
+  await page.goto('/races/48201?tab=overview');
+  await expect(page.getByRole('heading', { name: '大村 12R' })).toBeVisible();
+  await expect(page.getByText('最新', { exact: true })).toBeVisible();
+  await expect(page.getByText('1号艇の1着確率が高い。')).toBeVisible();
+  expect(apiRequests.length).toBeGreaterThan(0);
+  expect(apiRequests.every((url) => !new URL(url).searchParams.has('as_of'))).toBe(
+    true,
+  );
+});
+
+test('hides commentary published after 20:35:08 and keeps later commentary at 20:36:00', async ({
+  page,
+}) => {
+  const pastRequests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/api/v1/')) {
+      pastRequests.push(request.url());
+    }
+  });
+
+  await page.goto('/races/48201?tab=overview&as_of=2026-12-19T11:35:08Z');
+  await expect(page.getByText('過去', { exact: true })).toBeVisible();
+  await expect(page.getByLabel('上位5組').getByText('8.4%')).toBeVisible();
+  await expect(page.getByText('解説を生成中')).toBeVisible();
+  await expect(page.getByText('1号艇の1着確率が高い。')).toHaveCount(0);
+
+  const matching = pastRequests.filter(
+    (url) =>
+      url.includes('/api/v1/races/48201') ||
+      url.includes('/api/v1/predictions/pred_001'),
+  );
+  expect(matching.length).toBeGreaterThan(0);
+  expect(
+    matching.every(
+      (url) =>
+        new URL(url).searchParams.get('as_of') === '2026-12-19T11:35:08Z',
+    ),
+  ).toBe(true);
+
+  await page.goto('/races/48201?tab=overview&as_of=2026-12-19T11:36:00Z');
+  await expect(page.getByText('1号艇の1着確率が高い。')).toBeVisible();
+  await expect(page.getByRole('heading', { name: '予測の要約' })).toBeVisible();
+});
+
+test('returns a result-tab URL with as_of to the past overview', async ({
+  page,
+}) => {
+  await page.goto('/races/48201?tab=result&as_of=2026-12-19T11:35:08Z');
+  await expect(page).toHaveURL(/tab=overview/);
+  await expect(page).toHaveURL(/as_of=2026-12-19T11(?:%3A|:)35(?:%3A|:)08Z/);
+  await expect(page.getByText('過去', { exact: true })).toBeVisible();
+  await expect(page.getByLabel('出走表')).toBeVisible();
+});
+
+test('makes no result request in the historical past view', async ({ page }) => {
+  const resultRequests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/api/v1/races/') && request.url().includes('/result')) {
+      resultRequests.push(request.url());
+    }
+  });
+
+  await page.goto(
+    '/races/48201?tab=overview&scenario=historical&as_of=2026-12-19T11:35:08Z',
+  );
+  await expect(page.getByText('過去', { exact: true })).toBeVisible();
+  await expect(page.getByText('解説を生成中')).toBeVisible();
+  await expect(page.getByText('1号艇の1着確率が高い。')).toHaveCount(0);
+  await page.getByRole('tab', { name: '確定結果' }).click();
+  await expect(page).toHaveURL(/tab=overview/);
+  await page.waitForTimeout(1000);
+  expect(resultRequests).toEqual([]);
+
+  await page.goto(
+    '/races/48201?tab=overview&scenario=historical&as_of=2026-12-19T11:36:00Z',
+  );
+  await expect(page.getByText('1号艇の1着確率が高い。')).toBeVisible();
+  expect(resultRequests).toEqual([]);
+});
+
+test('fetches the confirmed result only on the latest result tab', async ({
+  page,
+}) => {
+  const resultRequests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/api/v1/races/') && request.url().includes('/result')) {
+      resultRequests.push(request.url());
+    }
+  });
+
+  await page.goto('/races/48201?tab=overview');
+  await expect(page.getByLabel('出走表')).toBeVisible();
+  expect(resultRequests).toEqual([]);
+
+  await page.getByRole('tab', { name: '確定結果' }).click();
+  await expect(page.getByText('結果待ち')).toBeVisible();
+  expect(resultRequests.length).toBeGreaterThan(0);
+  expect(resultRequests.every((url) => !new URL(url).searchParams.has('as_of'))).toBe(
+    true,
+  );
+});
+
+test('shows every tied winning combination on the result tab', async ({
+  page,
+}) => {
+  await page.goto('/races/48201?tab=result&scenario=result_tie');
+  await expect(page.getByLabel('確定結果の内容')).toBeVisible();
+  await expect(page.getByText(/API契約ではありません/)).toBeVisible();
+  await expect(page.getByLabel('的中組番')).toContainText('1-2-3');
+  await expect(page.getByLabel('的中組番')).toContainText('1-3-2');
+  await expect(page.getByText('4号艇を返還')).toBeVisible();
+  await expect(page.getByText('予測順位 1')).toBeVisible();
+});
+
 test('opens a full-width evidence drawer on a smartphone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/races/48201?tab=overview');

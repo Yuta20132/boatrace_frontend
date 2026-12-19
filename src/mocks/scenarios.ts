@@ -34,3 +34,9 @@ export const phase4MockScenarios = [
   'analysis_fallback',
   'evidence_missing',
 ] as const;
+
+export const phase5MockScenarios = [
+  'ready',
+  'historical',
+  'result_tie',
+] as const;
