@@ -1,0 +1,78 @@
+import { apiGet } from '../../api/client';
+
+export type Stadium = {
+  stadium_number: number;
+  name: string;
+};
+
+export type RaceSummary = {
+  race_id: string;
+  stadium_number: number;
+  stadium_name: string;
+  race_number: number;
+  closing_at_utc: string;
+  race_status: string;
+  prediction_status: string;
+};
+
+export type RaceEntry = {
+  entry_number: number;
+  racer_name: string;
+  racer_number: string;
+  average_st: number | null;
+  exhibition_st: number | null;
+  exhibition_course: number | null;
+  exhibition_time_sec: number | null;
+};
+
+export type RaceDetail = RaceSummary & {
+  prediction_id: string | null;
+  entries: RaceEntry[];
+  weather: {
+    wind_speed_mps: number | null;
+    wave_height_cm: number | null;
+    water_temperature_c: number | null;
+  };
+  prediction: {
+    prediction_id: string;
+    trifectas: { combination: number[]; probability: number }[];
+    first_place_probabilities: number[];
+  } | null;
+  analysis: {
+    status: string;
+    payload: {
+      summary: string;
+      observations: string[];
+      limitations: string[];
+    } | null;
+  } | null;
+};
+
+export function fetchStadiums(signal?: AbortSignal) {
+  return apiGet<Stadium[]>('/stadiums', { signal });
+}
+
+export function fetchRaces(
+  date: string,
+  stadiumNumber: number | null,
+  signal?: AbortSignal,
+) {
+  return apiGet<RaceSummary[]>('/races', {
+    signal,
+    searchParams: {
+      date,
+      stadium_number: stadiumNumber,
+    },
+  });
+}
+
+export function fetchRaceDetail(
+  raceId: string,
+  asOf: string | null,
+  signal?: AbortSignal,
+) {
+  return apiGet<RaceDetail>(`/races/${raceId}`, {
+    signal,
+    searchParams: { as_of: asOf },
+  });
+}
