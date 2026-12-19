@@ -3,8 +3,43 @@ import { expect, test } from '@playwright/test';
 test('opens Omura 12R from the race list', async ({ page }) => {
   await page.goto('/races?date=2026-12-19&stadium=24');
   await expect(page.getByRole('heading', { name: '開催一覧' })).toBeVisible();
+  await expect(page.getByText(/日付/)).toBeVisible();
+  await expect(page.getByText('場 大村')).toBeVisible();
+  await expect(page.getByText(/更新時刻/)).toBeVisible();
+  await expect(page.getByRole('button', { name: '再読み込み' })).toBeVisible();
   await page.getByRole('link', { name: '12R' }).click();
   await expect(page.getByRole('heading', { name: '大村 12R' })).toBeVisible();
+});
+
+test('changes the mock list with 前日, 今日, and 翌日', async ({ page }) => {
+  await page.goto('/races?date=2026-12-19&stadium=24');
+  await expect(page.getByRole('link', { name: '12R' })).toBeVisible();
+  await expect(page.getByRole('link', { name: '11R' })).toHaveCount(0);
+
+  await page.getByRole('button', { name: '翌日' }).click();
+  await expect(page).toHaveURL(/date=2026-12-20/);
+  await expect(page.getByRole('link', { name: '11R' })).toBeVisible();
+  await expect(page.getByRole('link', { name: '12R' })).toBeVisible();
+
+  await page.getByRole('button', { name: '前日' }).click();
+  await expect(page).toHaveURL(/date=2026-12-19/);
+  await expect(page.getByRole('link', { name: '12R' })).toBeVisible();
+  await expect(page.getByRole('link', { name: '11R' })).toHaveCount(0);
+
+  await page.getByRole('button', { name: '前日' }).click();
+  await expect(page).toHaveURL(/date=2026-12-18/);
+  await expect(page.getByText('この日は開催がありません')).toBeVisible();
+  await expect(page.getByText('場 大村')).toBeVisible();
+
+  await page.getByRole('button', { name: '今日' }).click();
+  const today = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Tokyo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+  await expect(page).toHaveURL(new RegExp(`date=${today}`));
+  await expect(page.getByText(/日付/)).toBeVisible();
 });
 
 test('compares six boats on the entry table', async ({ page }) => {
