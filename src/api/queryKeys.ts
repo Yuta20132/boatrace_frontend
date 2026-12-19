@@ -12,4 +12,5 @@ export const keys = {
   evidence: (id: string, at: AsOf) => ['evidence', id, at] as const,
   odds: (raceId: string, at: AsOf) => ['odds', raceId, at] as const,
   result: (raceId: string) => ['result', raceId] as const,
+  racer: (racerNumber: string) => ['racer', racerNumber] as const,
 };

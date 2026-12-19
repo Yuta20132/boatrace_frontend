@@ -348,6 +348,21 @@ test('shows every tied winning combination on the result tab', async ({
   await expect(page.getByText('予測順位 1')).toBeVisible();
 });
 
+test('opens a racer page from the entry table', async ({ page }) => {
+  await page.goto('/races/48201?tab=overview');
+  await expect(page.getByLabel('出走表')).toBeVisible();
+  await page.getByRole('link', { name: '山田太郎' }).click();
+  await expect(page).toHaveURL(/\/racers\/4001/);
+  await expect(page.getByRole('heading', { name: '山田太郎' })).toBeVisible();
+  await expect(page.getByText('登録番号 4001')).toBeVisible();
+  await expect(page.getByLabel('出走したレース')).toBeVisible();
+  await expect(page.getByText('2026/12/19(土)')).toBeVisible();
+  await expect(page.getByRole('link', { name: '12R' }).first()).toBeVisible();
+  await expect(page.getByText('級別')).toHaveCount(0);
+  await expect(page.getByText('勝率')).toHaveCount(0);
+  await expect(page.getByText('平均ST')).toHaveCount(0);
+});
+
 test('opens a full-width evidence drawer on a smartphone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/races/48201?tab=overview');
