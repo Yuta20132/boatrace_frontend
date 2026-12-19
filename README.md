@@ -20,15 +20,18 @@ VITE_USE_MOCKS=true npm run dev
 
 ブラウザで `http://localhost:5173/races?date=2026-12-19&stadium=24` を開くと、モックの大村 12R を確認できます。初回表示の日付は日本時間の当日、場は大村です。
 
-モック開発用の `scenario` クエリで Phase 2 の状態を切り替えられます。このクエリは MSW 用であり、API契約ではありません。
+モック開発用の `scenario` クエリで状態を切り替えられます。このクエリは MSW 用であり、API契約ではありません。
 
 - 通常: `/races/48201?tab=overview`
 - 展示前: `/races/48201?tab=overview&scenario=before_exhibition`
 - 欠場: `/races/48201?tab=overview&scenario=withdrawn`
 - 条件未取得: `/races/48201?tab=overview&scenario=conditions_unfetched`
 - 中止: `/races/48201?tab=overview&scenario=cancelled`
+- 全120組: `/races/48201?tab=trifectas`
+- 倍率欠測: `/races/48201?tab=trifectas&scenario=odds_missing`
+- オッズ不通: `/races/48201?tab=overview&scenario=offline`
 
-中止・欠場・安定板・進入固定のモック項目名は設計書に無いため仮置きです。
+中止・欠場・安定板・進入固定のモック項目名は設計書に無いため仮置きです。オッズの `combination`、`odds`、`source_updated_at_utc`、取得時刻、`is_closing` もフロント側の提案であり、API契約ではありません。
 
 その他のコマンド:
 

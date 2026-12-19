@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import predictionFixture from './fixtures/prediction-pred_001-limit-1.json';
+import { oddsItemsForScenario, trifectasForLimit } from './predictionCatalog';
 import {
   parseMockScenario,
   raceDetailForScenario,
@@ -63,7 +64,10 @@ export const handlers = [
 
     const limit = Number(new URL(request.url).searchParams.get('limit') ?? '5');
     return HttpResponse.json({
-      ...predictionFixture,
+      data: {
+        ...predictionFixture.data,
+        trifectas: trifectasForLimit(limit),
+      },
       meta: { ...predictionFixture.meta, limit },
     });
   }),
@@ -89,17 +93,25 @@ export const handlers = [
       meta: {},
     }),
   ),
-  http.get('/api/v1/races/:raceId/odds', () =>
-    HttpResponse.json({
+  http.get('/api/v1/races/:raceId/odds', ({ request }) => {
+    const scenario = scenarioFrom(request);
+    if (scenario === 'offline') {
+      return HttpResponse.json(
+        { error: { code: 'unavailable', message: 'オッズを取得できません。' } },
+        { status: 503 },
+      );
+    }
+
+    return HttpResponse.json({
       data: {
-        items: [{ combination: [1, 3, 2], odds: 8.4 }],
+        items: oddsItemsForScenario(scenario),
         source_updated_at_utc: '2026-12-19T11:30:00Z',
         fetched_at_utc: '2026-12-19T11:36:00Z',
         is_closing: false,
       },
       meta: {},
-    }),
-  ),
+    });
+  }),
   http.get('/api/v1/races/:raceId/result', () =>
     HttpResponse.json({
       data: {

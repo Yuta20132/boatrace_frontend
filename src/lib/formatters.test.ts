@@ -5,6 +5,7 @@ import {
   formatConditionFlag,
   formatExhibitionStartTiming,
   formatExhibitionTime,
+  formatOdds,
   formatProbability,
   formatWeatherValue,
 } from './formatters';
@@ -13,6 +14,11 @@ import { todayInJapan } from './datetime';
 describe('formatters', () => {
   it('formats probability as a percentage', () => {
     expect(formatProbability(0.084)).toBe('8.4%');
+  });
+
+  it('shows missing odds as an em dash', () => {
+    expect(formatOdds(null)).toBe('—');
+    expect(formatOdds(29.8)).toBe('29.8');
   });
 
   it('formats exhibition start timing', () => {

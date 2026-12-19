@@ -6,7 +6,9 @@ import { FetchError } from '../components/FetchError';
 import { AnalysisSection } from '../features/analysis/AnalysisSection';
 import { fetchOdds } from '../features/odds/api';
 import { joinOdds } from '../features/odds/joinOdds';
+import { OddsSnapshotMeta } from '../features/odds/OddsSnapshotMeta';
 import { fetchPrediction } from '../features/predictions/api';
+import { assignPredictionRanks } from '../features/predictions/combinations';
 import { TopCombinations } from '../features/predictions/TopCombinations';
 import { TrifectaTable } from '../features/predictions/TrifectaTable';
 import { fetchRaceDetail } from '../features/races/api';
@@ -56,7 +58,7 @@ export function RaceDetailPage() {
   });
 
   const oddsQuery = useQuery({
-    queryKey: keys.odds(raceId, asOf),
+    queryKey: [...keys.odds(raceId, asOf), scenario],
     queryFn: ({ signal }) => fetchOdds(raceId, asOf, null, signal),
     enabled: tab === 'trifectas',
   });
@@ -82,13 +84,23 @@ export function RaceDetailPage() {
   const trifectas = showPrediction
     ? (predictionQuery.data?.data.trifectas ?? detail.prediction?.trifectas ?? [])
     : [];
-  const joined = joinOdds(trifectas, oddsQuery.data?.data.items ?? []);
+  const rankedTrifectas = assignPredictionRanks(trifectas);
+  const joined = joinOdds(
+    rankedTrifectas,
+    oddsQuery.data?.data.items ?? [],
+  ).map((row, index) => ({
+    ...row,
+    rank: rankedTrifectas[index]?.rank ?? index + 1,
+  }));
   const firstPlaceProbabilities = showPrediction
     ? (predictionQuery.data?.data.first_place_probabilities ??
       detail.prediction?.first_place_probabilities ??
       null)
     : null;
   const withdrawnBoats = withdrawnBoatNumbers(detail.entries);
+  const allCombinationsParams = new URLSearchParams(searchParams);
+  allCombinationsParams.set('tab', 'trifectas');
+  const allCombinationsTo = `/races/${raceId}?${allCombinationsParams.toString()}`;
 
   return (
     <Container py="md" size="xl" className={styles.page}>
@@ -147,7 +159,17 @@ export function RaceDetailPage() {
               </Stack>
               <div className={styles.top}>
                 {showPrediction ? (
-                  <TopCombinations trifectas={trifectas} />
+                  predictionQuery.isError ? (
+                    <FetchError
+                      error={predictionQuery.error}
+                      onRetry={() => void predictionQuery.refetch()}
+                    />
+                  ) : (
+                    <TopCombinations
+                      trifectas={trifectas}
+                      allCombinationsTo={allCombinationsTo}
+                    />
+                  )
                 ) : detail.prediction_status === 'pending' ? (
                   <Text>予測待ちのため上位組番はありません</Text>
                 ) : (
@@ -165,10 +187,37 @@ export function RaceDetailPage() {
             </div>
           </Tabs.Panel>
           <Tabs.Panel value="trifectas" pt="md">
-            {oddsQuery.isError ? (
-              <FetchError error={oddsQuery.error} onRetry={() => void oddsQuery.refetch()} />
+            {!showPrediction ? (
+              <Text>
+                {detail.prediction_status === 'pending'
+                  ? '予測待ちのため全組番はありません'
+                  : '予測を表示できません'}
+              </Text>
+            ) : predictionQuery.isPending ? (
+              <Skeleton height={240} />
+            ) : predictionQuery.isError ? (
+              <FetchError
+                error={predictionQuery.error}
+                onRetry={() => void predictionQuery.refetch()}
+              />
             ) : (
-              <TrifectaTable rows={joined} />
+              <Stack>
+                <OddsSnapshotMeta
+                  snapshot={oddsQuery.data?.data ?? null}
+                  asOf={asOf}
+                />
+                {oddsQuery.isError ? (
+                  <FetchError
+                    error={oddsQuery.error}
+                    onRetry={() => void oddsQuery.refetch()}
+                  />
+                ) : null}
+                <TrifectaTable
+                  rows={joined}
+                  oddsPending={oddsQuery.isPending}
+                  oddsUnavailable={oddsQuery.isError}
+                />
+              </Stack>
             )}
           </Tabs.Panel>
           <Tabs.Panel value="result" pt="md">

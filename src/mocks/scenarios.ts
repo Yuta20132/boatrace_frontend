@@ -20,3 +20,9 @@ export const phase2MockScenarios = [
   'conditions_unfetched',
   'cancelled',
 ] as const;
+
+export const phase3MockScenarios = [
+  'ready',
+  'odds_missing',
+  'offline',
+] as const;
