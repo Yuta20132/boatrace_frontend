@@ -12,7 +12,7 @@ test('compares six boats on the entry table', async ({ page }) => {
   await expect(page.getByRole('heading', { name: '大村 12R' })).toBeVisible();
   await expect(page.getByLabel('出走表')).toBeVisible();
   for (const boat of [1, 2, 3, 4, 5, 6]) {
-    await expect(page.getByLabel(`${boat}号艇`)).toBeVisible();
+    await expect(page.getByLabel('出走表').getByLabel(`${boat}号艇`)).toBeVisible();
   }
   await expect(page.getByText('F.02')).toBeVisible();
   await expect(page.getByText('0.00')).toBeVisible();
@@ -62,4 +62,65 @@ test('shows a cancelled race as 中止', async ({ page }) => {
   await expect(page.getByText('このレースは中止です。')).toBeVisible();
   await expect(page.getByText('中止 あり')).toBeVisible();
   await expect(page.getByLabel('出走表')).toBeVisible();
+});
+
+test('opens all 120 combinations from the top five', async ({ page }) => {
+  await page.goto('/races/48201?tab=overview');
+  await expect(page.getByRole('heading', { name: '上位5組' })).toBeVisible();
+  await expect(page.getByLabel('上位5組').getByText('1-3-2')).toBeVisible();
+  await expect(page.getByLabel('上位5組').getByText('8.4%')).toBeVisible();
+  await page.getByRole('link', { name: '全120組を見る' }).click();
+  await expect(page).toHaveURL(/tab=trifectas/);
+  await expect(page.getByRole('table', { name: '全組番' })).toBeVisible();
+  await expect(page.getByText('120組を表示')).toBeVisible();
+  await expect(page.getByRole('table', { name: '全組番' }).locator('tbody tr')).toHaveCount(120);
+});
+
+test('keeps odds matched after sorting and can search or filter', async ({
+  page,
+}) => {
+  await page.goto('/races/48201?tab=trifectas');
+  await expect(page.getByRole('table', { name: '全組番' })).toBeVisible();
+  const topRow = page.locator('[data-combination="1-3-2"]');
+  await expect(topRow.getByText('29.8')).toBeVisible();
+
+  await page.getByRole('button', { name: '最新倍率で並べ替え' }).click();
+  await expect(page.locator('[data-combination="1-3-2"]').getByText('29.8')).toBeVisible();
+  await expect(page.locator('[data-combination="1-3-2"] td').first()).toHaveText('1');
+
+  await page.getByLabel('組番を検索').fill('6-5-4');
+  await expect(page.getByText('1組を表示')).toBeVisible();
+  await page.getByLabel('組番を検索').fill('');
+  await page.getByLabel('1着艇').selectOption('6');
+  await expect(page.getByText('20組を表示')).toBeVisible();
+});
+
+test('shows missing odds as an em dash without shifting rows', async ({
+  page,
+}) => {
+  await page.goto('/races/48201?tab=trifectas&scenario=odds_missing');
+  await expect(page.getByRole('table', { name: '全組番' })).toBeVisible();
+  await expect(page.getByText('120組を表示')).toBeVisible();
+  await expect(page.locator('[data-combination="1-3-2"]').getByText('—')).toBeVisible();
+  await expect(page.locator('[data-combination="1-2-3"]').getByText('8.4%')).toHaveCount(0);
+  await page.getByRole('button', { name: '最新倍率で並べ替え' }).click();
+  const lastRow = page.getByRole('table', { name: '全組番' }).locator('tbody tr').last();
+  await expect(lastRow).toHaveAttribute('data-combination', /1-3-2|2-1-3|6-5-4/);
+  await expect(page.locator('[data-combination="1-3-2"]').getByText('—')).toBeVisible();
+});
+
+test('keeps exhibition, probabilities, and commentary when odds are offline', async ({
+  page,
+}) => {
+  await page.goto('/races/48201?tab=overview&scenario=offline');
+  await expect(page.getByLabel('出走表')).toBeVisible();
+  await expect(page.getByLabel('上位5組').getByText('8.4%')).toBeVisible();
+  await expect(page.getByText('1号艇の1着確率が高い。')).toBeVisible();
+
+  await page.goto('/races/48201?tab=trifectas&scenario=offline');
+  await expect(page.getByText('取得に失敗しました')).toBeVisible();
+  await expect(page.getByRole('button', { name: '再試行' })).toBeVisible();
+  await expect(page.getByRole('table', { name: '全組番' })).toBeVisible();
+  await expect(page.getByText('120組を表示')).toBeVisible();
+  await expect(page.locator('[data-combination="1-3-2"]').getByText('8.4%')).toBeVisible();
 });

@@ -1,4 +1,5 @@
 import predictionFixture from './fixtures/prediction-pred_001-limit-1.json';
+import { topPredictionTrifectas } from './predictionCatalog';
 import type { RaceDetail, RaceEntry, RaceSummary } from '../features/races/api';
 
 export const MOCK_SCENARIOS = [
@@ -7,6 +8,8 @@ export const MOCK_SCENARIOS = [
   'withdrawn',
   'conditions_unfetched',
   'cancelled',
+  'odds_missing',
+  'offline',
 ] as const;
 
 export type MockScenario = (typeof MOCK_SCENARIOS)[number];
@@ -16,7 +19,9 @@ export function parseMockScenario(value: string | null): MockScenario {
     value === 'before_exhibition' ||
     value === 'withdrawn' ||
     value === 'conditions_unfetched' ||
-    value === 'cancelled'
+    value === 'cancelled' ||
+    value === 'odds_missing' ||
+    value === 'offline'
   ) {
     return value;
   }
@@ -224,7 +229,7 @@ export function raceDetailForScenario(scenario: MockScenario): RaceDetail {
       },
       prediction: {
         prediction_id: 'pred_001',
-        trifectas: predictionFixture.data.trifectas,
+        trifectas: topPredictionTrifectas(5),
         first_place_probabilities:
           predictionFixture.data.first_place_probabilities,
       },
@@ -255,7 +260,7 @@ export function raceDetailForScenario(scenario: MockScenario): RaceDetail {
     },
     prediction: {
       prediction_id: 'pred_001',
-      trifectas: predictionFixture.data.trifectas,
+      trifectas: topPredictionTrifectas(5),
       first_place_probabilities: predictionFixture.data.first_place_probabilities,
     },
     analysis: {
