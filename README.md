@@ -30,8 +30,12 @@ VITE_USE_MOCKS=true npm run dev
 - 全120組: `/races/48201?tab=trifectas`
 - 倍率欠測: `/races/48201?tab=trifectas&scenario=odds_missing`
 - オッズ不通: `/races/48201?tab=overview&scenario=offline`
+- 解説生成中: `/races/48201?tab=overview&scenario=analysis_running`
+- 解説失敗: `/races/48201?tab=overview&scenario=analysis_failed`
+- 解説の代替表示: `/races/48201?tab=overview&scenario=analysis_fallback`
+- 根拠欠測: `/races/48201?tab=overview&scenario=evidence_missing`
 
-中止・欠場・安定板・進入固定のモック項目名は設計書に無いため仮置きです。オッズの `combination`、`odds`、`source_updated_at_utc`、取得時刻、`is_closing` もフロント側の提案であり、API契約ではありません。
+中止・欠場・安定板・進入固定のモック項目名は設計書に無いため仮置きです。オッズの `combination`、`odds`、`source_updated_at_utc`、取得時刻、`is_closing` もフロント側の提案であり、API契約ではありません。解説と根拠の応答形も、欠けている設計書では未確定のため仮置きです。モックの締切は 20:40 JST のまま、解説ポーリングを確認できるよう当日または翌日の開いた時刻にしています。
 
 その他のコマンド:
 

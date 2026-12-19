@@ -58,10 +58,11 @@ export type RaceDetail = RaceSummary & {
     first_place_probabilities: number[];
   } | null;
   analysis: {
+    prediction_id: string | null;
     status: string;
     payload: {
       summary: string;
-      observations: string[];
+      observations: { text: string; evidence_ids: string[] }[];
       limitations: string[];
     } | null;
   } | null;

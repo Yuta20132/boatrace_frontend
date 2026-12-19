@@ -26,3 +26,11 @@ export const phase3MockScenarios = [
   'odds_missing',
   'offline',
 ] as const;
+
+export const phase4MockScenarios = [
+  'ready',
+  'analysis_running',
+  'analysis_failed',
+  'analysis_fallback',
+  'evidence_missing',
+] as const;

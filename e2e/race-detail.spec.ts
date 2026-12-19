@@ -124,3 +124,81 @@ test('keeps exhibition, probabilities, and commentary when odds are offline', as
   await expect(page.getByText('120組を表示')).toBeVisible();
   await expect(page.locator('[data-combination="1-3-2"]').getByText('8.4%')).toBeVisible();
 });
+
+test('does not poll commentary before the prediction is published', async ({
+  page,
+}) => {
+  const analysisRequests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/api/v1/predictions/') && request.url().includes('/analysis')) {
+      analysisRequests.push(request.url());
+    }
+  });
+
+  await page.goto('/races/48201?tab=overview&scenario=before_exhibition');
+  await expect(page.getByText('予測待ち', { exact: true })).toBeVisible();
+  await expect(page.getByText('解説待ち')).toBeVisible();
+  await page.waitForTimeout(1500);
+  expect(analysisRequests).toEqual([]);
+});
+
+test('shows probabilities first, then commentary after analysis_running', async ({
+  page,
+}) => {
+  await page.goto('/races/48201?tab=overview&scenario=analysis_running');
+  await expect(page.getByLabel('上位5組').getByText('8.4%')).toBeVisible();
+  await expect(page.getByText('解説を生成中')).toBeVisible();
+  await expect(page.getByText('1号艇の1着確率が高い。')).toBeVisible({
+    timeout: 20_000,
+  });
+  await expect(page.getByRole('heading', { name: '予測の要約' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '確認できた事実' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '不足している情報' })).toBeVisible();
+});
+
+test('keeps probabilities when commentary fails', async ({ page }) => {
+  await page.goto('/races/48201?tab=overview&scenario=analysis_failed');
+  await expect(page.getByLabel('上位5組').getByText('8.4%')).toBeVisible();
+  await expect(page.getByLabel('解説').getByText('解説を取得できません')).toBeVisible();
+  await expect(page.getByLabel('出走表')).toBeVisible();
+});
+
+test('labels fallback commentary as a fixed-rule summary', async ({ page }) => {
+  await page.goto('/races/48201?tab=overview&scenario=analysis_fallback');
+  await expect(page.getByText('固定ルールによる要約')).toBeVisible();
+  await expect(page.getByText('1号艇の1着確率が高い。')).toBeVisible();
+  await expect(page.getByLabel('上位5組').getByText('8.4%')).toBeVisible();
+});
+
+test('opens evidence in a drawer and shows missing evidence without exhibition fill', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/races/48201?tab=overview');
+  await page.getByRole('button', { name: '根拠を見る' }).click();
+  const drawer = page.getByRole('dialog', { name: '根拠' });
+  await expect(drawer).toBeVisible();
+  await expect(drawer.getByLabel('1号艇')).toBeVisible();
+  await expect(drawer.getByText('値 6.72 sec')).toBeVisible();
+  await expect(drawer.getByText(/利用可能時刻/)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(drawer).toBeHidden();
+  await expect(page.getByRole('button', { name: '根拠を見る' })).toBeFocused();
+
+  await page.goto('/races/48201?tab=overview&scenario=evidence_missing');
+  await page.getByRole('button', { name: '根拠を見る' }).click();
+  await expect(page.getByRole('dialog', { name: '根拠' }).getByText('根拠を取得できません')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: '根拠' }).getByText('値 6.72 sec')).toHaveCount(0);
+});
+
+test('opens a full-width evidence drawer on a smartphone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/races/48201?tab=overview');
+  await page.getByRole('button', { name: '根拠を見る' }).click();
+  const drawer = page.getByRole('dialog', { name: '根拠' });
+  await expect(drawer).toBeVisible();
+  const box = await drawer.boundingBox();
+  expect(box?.width ?? 0).toBeGreaterThan(360);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: '根拠を見る' })).toBeFocused();
+});

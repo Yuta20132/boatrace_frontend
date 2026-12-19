@@ -1,5 +1,10 @@
 import { http, HttpResponse } from 'msw';
 import predictionFixture from './fixtures/prediction-pred_001-limit-1.json';
+import {
+  analysisForScenario,
+  evidenceForScenario,
+  resetAnalysisRunningCounter,
+} from './analysisFixtures';
 import { oddsItemsForScenario, trifectasForLimit } from './predictionCatalog';
 import {
   parseMockScenario,
@@ -38,8 +43,12 @@ export const handlers = [
         { status: 404 },
       );
     }
+    const scenario = scenarioFrom(request);
+    if (scenario === 'analysis_running') {
+      resetAnalysisRunningCounter();
+    }
     return HttpResponse.json({
-      data: raceDetailForScenario(scenarioFrom(request)),
+      data: raceDetailForScenario(scenario),
       meta: { as_of: null },
     });
   }),
@@ -71,28 +80,31 @@ export const handlers = [
       meta: { ...predictionFixture.meta, limit },
     });
   }),
-  http.get('/api/v1/predictions/:predictionId/analysis', ({ request }) => {
-    const detail = raceDetailForScenario(scenarioFrom(request));
+  http.get('/api/v1/predictions/:predictionId/analysis', ({ request, params }) => {
+    const predictionId = String(params.predictionId);
+    if (predictionId !== 'pred_001') {
+      return HttpResponse.json(
+        { error: { code: 'not_found', message: '対象が見つかりません。' } },
+        { status: 404 },
+      );
+    }
     return HttpResponse.json({
-      data: detail.analysis,
+      data: analysisForScenario(scenarioFrom(request), predictionId),
       meta: {},
     });
   }),
-  http.get('/api/v1/predictions/:predictionId/evidence', () =>
-    HttpResponse.json({
-      data: [
-        {
-          evidence_id: 'ev_001',
-          metric: 'exhibition_time_sec',
-          entry_number: 1,
-          value: 6.72,
-          unit: 'sec',
-          available_at_utc: '2026-12-19T11:20:00Z',
-        },
-      ],
+  http.get('/api/v1/predictions/:predictionId/evidence', ({ request, params }) => {
+    if (params.predictionId !== 'pred_001') {
+      return HttpResponse.json(
+        { error: { code: 'not_found', message: '対象が見つかりません。' } },
+        { status: 404 },
+      );
+    }
+    return HttpResponse.json({
+      data: evidenceForScenario(scenarioFrom(request)),
       meta: {},
-    }),
-  ),
+    });
+  }),
   http.get('/api/v1/races/:raceId/odds', ({ request }) => {
     const scenario = scenarioFrom(request);
     if (scenario === 'offline') {
