@@ -39,4 +39,5 @@ export const phase5MockScenarios = [
   'ready',
   'historical',
   'result_tie',
+  'result_confirmed',
 ] as const;

@@ -1,17 +1,26 @@
 import { Table, Text } from '@mantine/core';
 import { Link, useSearchParams } from 'react-router';
+import { rememberListScroll } from '../../lib/listNavigation';
 import { formatJapanTime } from '../../lib/datetime';
 import type { RaceSummary } from './api';
+import {
+  predictionStatusLabel,
+  raceStatusLabel,
+  sortRacesForList,
+} from './listDisplay';
 
 type RaceListProps = {
   races: RaceSummary[];
+  listDate: string;
+  listStadium: string;
 };
 
-export function RaceList({ races }: RaceListProps) {
+export function RaceList({ races, listDate, listStadium }: RaceListProps) {
   const [searchParams] = useSearchParams();
   const scenario = searchParams.get('scenario');
+  const sorted = sortRacesForList(races);
 
-  if (races.length === 0) {
+  if (sorted.length === 0) {
     return <Text>この日は開催がありません</Text>;
   }
 
@@ -27,22 +36,34 @@ export function RaceList({ races }: RaceListProps) {
         </Table.Tr>
       </Table.Thead>
       <Table.Tbody>
-        {races.map((race) => {
-          const params = new URLSearchParams({ tab: 'overview' });
+        {sorted.map((race) => {
+          const params = new URLSearchParams({
+            tab: 'overview',
+            date: listDate,
+            stadium: listStadium,
+          });
           if (scenario) {
             params.set('scenario', scenario);
           }
           return (
-            <Table.Tr key={race.race_id}>
+            <Table.Tr key={race.race_id} tabIndex={0}>
               <Table.Td>{race.stadium_name}</Table.Td>
               <Table.Td>
-                <Link to={`/races/${race.race_id}?${params.toString()}`}>
+                <Link
+                  to={`/races/${race.race_id}?${params.toString()}`}
+                  onClick={() => {
+                    rememberListScroll(
+                      `${listDate}:${listStadium}`,
+                      window.scrollY,
+                    );
+                  }}
+                >
                   {race.race_number}R
                 </Link>
               </Table.Td>
               <Table.Td>{formatJapanTime(race.closing_at_utc)}</Table.Td>
-              <Table.Td>{race.race_status}</Table.Td>
-              <Table.Td>{race.prediction_status}</Table.Td>
+              <Table.Td>{raceStatusLabel(race)}</Table.Td>
+              <Table.Td>{predictionStatusLabel(race.prediction_status)}</Table.Td>
             </Table.Tr>
           );
         })}

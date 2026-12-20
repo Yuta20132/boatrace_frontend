@@ -356,11 +356,189 @@ test('opens a racer page from the entry table', async ({ page }) => {
   await expect(page.getByRole('heading', { name: '山田太郎' })).toBeVisible();
   await expect(page.getByText('登録番号 4001')).toBeVisible();
   await expect(page.getByLabel('出走したレース')).toBeVisible();
-  await expect(page.getByText('2026/12/19(土)')).toBeVisible();
+  await expect(page.getByText('2026/12/19(土)').first()).toBeVisible();
+  await expect(page.getByRole('link', { name: '10R' }).first()).toBeVisible();
   await expect(page.getByRole('link', { name: '12R' }).first()).toBeVisible();
   await expect(page.getByText('級別')).toHaveCount(0);
   await expect(page.getByText('勝率')).toHaveCount(0);
   await expect(page.getByText('平均ST')).toHaveCount(0);
+});
+
+test('shows waiting results, Japanese prediction labels, and multi-stadium order', async ({
+  page,
+}) => {
+  await page.goto('/races?date=2026-12-19&stadium=24');
+  await expect(page.getByRole('link', { name: '10R' })).toBeVisible();
+  await expect(page.getByText('結果待ち')).toBeVisible();
+  await expect(page.getByText('公開済み').first()).toBeVisible();
+
+  await page.goto('/races?date=2026-12-19&stadium=all');
+  await expect(page.getByRole('cell', { name: '仮置き場' })).toBeVisible();
+  const rows = page.locator('tbody tr');
+  await expect(rows.nth(0)).toContainText('10R');
+  await expect(rows.nth(1)).toContainText('仮置き場');
+  await expect(rows.nth(2)).toContainText('12R');
+});
+
+test('restores date and stadium from 開催一覧へ戻る and browser back', async ({
+  page,
+}) => {
+  await page.goto('/races?date=2026-12-20&stadium=24');
+  await page.getByRole('link', { name: '12R' }).click();
+  await expect(page.getByRole('heading', { name: '大村 12R' })).toBeVisible();
+  await page.getByRole('link', { name: '開催一覧へ戻る' }).click();
+  await expect(page).toHaveURL(/date=2026-12-20/);
+  await expect(page).toHaveURL(/stadium=24/);
+  await expect(page.getByRole('link', { name: '11R' })).toBeVisible();
+
+  await page.getByRole('link', { name: '12R' }).click();
+  await expect(page.getByRole('heading', { name: '大村 12R' })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/date=2026-12-20/);
+  await expect(page.getByRole('heading', { name: '開催一覧' })).toBeVisible();
+});
+
+test('clears combination search and first-place filter after changing race', async ({
+  page,
+}) => {
+  await page.goto('/races/48201?tab=trifectas&date=2026-12-20&stadium=24');
+  await page.getByLabel('組番を検索').fill('1-3-2');
+  await expect(page.getByText('1組を表示')).toBeVisible();
+  await page.getByLabel('組番を検索').fill('');
+  await page.getByLabel('1着艇').selectOption('6');
+  await expect(page.getByText('20組を表示')).toBeVisible();
+
+  await page.goto('/races/48200?tab=trifectas&date=2026-12-20&stadium=24');
+  await expect(page.getByRole('heading', { name: '大村 11R' })).toBeVisible();
+  await expect(page.getByLabel('組番を検索')).toHaveValue('');
+  await expect(page.getByLabel('1着艇')).toHaveValue('');
+  await expect(page.getByText('120組を表示')).toBeVisible();
+});
+
+test('sends prediction_at_utc only on the latest prediction-time odds request', async ({
+  page,
+}) => {
+  const oddsRequests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/api/v1/races/') && request.url().includes('/odds')) {
+      oddsRequests.push(request.url());
+    }
+  });
+
+  await page.goto('/races/48201?tab=trifectas');
+  await expect(page.getByRole('columnheader', { name: /最新倍率/ })).toBeVisible();
+  await page.getByRole('button', { name: '予測時点の倍率' }).click();
+  await expect(page.getByRole('columnheader', { name: /予測時点の倍率/ })).toBeVisible();
+  await expect
+    .poll(() =>
+      oddsRequests.some(
+        (url) =>
+          new URL(url).searchParams.get('prediction_at_utc') ===
+          '2026-12-19T11:35:00Z',
+      ),
+    )
+    .toBe(true);
+  expect(
+    oddsRequests
+      .filter((url) => new URL(url).searchParams.has('prediction_at_utc'))
+      .every((url) => !new URL(url).searchParams.has('as_of')),
+  ).toBe(true);
+
+  oddsRequests.length = 0;
+  await page.goto('/races/48201?tab=trifectas&as_of=2026-12-19T11:36:00Z');
+  await expect(page.getByRole('columnheader', { name: /指定時点の倍率/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: '予測時点の倍率' })).toHaveCount(0);
+  expect(oddsRequests.length).toBeGreaterThan(0);
+  expect(
+    oddsRequests.every(
+      (url) =>
+        new URL(url).searchParams.get('as_of') === '2026-12-19T11:36:00Z' &&
+        !new URL(url).searchParams.has('prediction_at_utc'),
+    ),
+  ).toBe(true);
+});
+
+test('shows an unavailable reason from provisional warnings', async ({ page }) => {
+  await page.goto('/races/48201?tab=overview&scenario=withdrawn');
+  await expect(
+    page.getByText('4号艇が欠場したため、このレースの予測は利用できません。'),
+  ).toBeVisible();
+});
+
+test('keeps previous list values after a failed refresh', async ({ page }) => {
+  await page.goto('/races?date=2026-12-19&stadium=24&scenario=refresh_fail');
+  await expect(page.getByRole('link', { name: '12R' })).toBeVisible();
+  await page.waitForTimeout(1600);
+  await page.getByRole('button', { name: '再読み込み' }).click();
+  await expect(page.getByText('更新に失敗しました')).toBeVisible();
+  await expect(page.getByText(/最終取得時刻/)).toBeVisible();
+  await expect(
+    page.getByText('前回取得した値を表示しています。この表示は最新の成功更新ではありません。'),
+  ).toBeVisible();
+  await expect(page.getByRole('link', { name: '12R' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '再試行' })).toBeVisible();
+});
+
+test('shows a confirmed latest result other than the tie scenario', async ({
+  page,
+}) => {
+  await page.goto('/races/48201?tab=result&scenario=result_confirmed');
+  await expect(page.getByLabel('確定結果の内容')).toBeVisible();
+  await expect(page.getByLabel('的中組番')).toContainText('1-3-2');
+  await expect(page.getByText('2980円')).toBeVisible();
+  await expect(page.getByText('返還なし')).toBeVisible();
+});
+
+test('does not mix delayed pred_001 commentary after prediction_changed', async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await page.goto('/races/48201?tab=overview&scenario=prediction_changed');
+  await expect(page.getByRole('heading', { name: '大村 12R' })).toBeVisible();
+  await expect(page.getByText('古い予測の解説。')).toBeVisible({
+    timeout: 10_000,
+  });
+  await expect(page.getByText('新しい予測の解説。')).toBeVisible({
+    timeout: 25_000,
+  });
+  await expect(page.getByText('古い予測の解説。')).toHaveCount(0);
+});
+
+test('retries evidence fetch failure', async ({ page }) => {
+  await page.goto('/races/48201?tab=overview&scenario=evidence_error');
+  await page.getByRole('button', { name: '根拠を見る' }).click();
+  await expect(page.getByRole('dialog', { name: '根拠' }).getByText('根拠を取得できません')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: '根拠' }).getByRole('button', { name: '再試行' })).toBeVisible();
+});
+
+test('reloads a direct race URL', async ({ page }) => {
+  await page.goto('/races/48201?tab=trifectas');
+  await expect(page.getByRole('table', { name: '全組番' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: '大村 12R' })).toBeVisible();
+  await expect(page.getByRole('table', { name: '全組番' })).toBeVisible();
+});
+
+test('uses keyboard for tabs, list rows, and evidence', async ({ page }) => {
+  await page.goto('/races?date=2026-12-19&stadium=24');
+  await page.getByRole('link', { name: '12R' }).focus();
+  await expect(page.getByRole('link', { name: '12R' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: '大村 12R' })).toBeVisible();
+
+  await page.getByRole('tab', { name: '概要' }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('tab', { name: '全組番・オッズ' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('table', { name: '全組番' })).toBeVisible();
+  await page.locator('[data-combination="1-3-2"]').focus();
+  await expect(page.locator('[data-combination="1-3-2"]')).toBeFocused();
+
+  await page.getByRole('tab', { name: '概要' }).click();
+  await page.getByRole('button', { name: '根拠を見る' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog', { name: '根拠' })).toBeVisible();
+  await page.keyboard.press('Escape');
 });
 
 test('opens a full-width evidence drawer on a smartphone', async ({ page }) => {

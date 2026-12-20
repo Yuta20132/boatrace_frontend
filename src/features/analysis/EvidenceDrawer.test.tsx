@@ -54,4 +54,22 @@ describe('EvidenceDrawer', () => {
     expect(screen.getByText('根拠を取得できません')).toBeInTheDocument();
     expect(screen.queryByText('値 6.72 sec')).not.toBeInTheDocument();
   });
+
+  it('offers a retry when the evidence fetch failed', () => {
+    const onRetry = vi.fn();
+    renderWithMantine(
+      <EvidenceDrawer
+        opened
+        onClose={vi.fn()}
+        evidenceIds={['ev_001']}
+        evidenceList={null}
+        loading={false}
+        failed
+        onRetry={onRetry}
+      />,
+    );
+
+    screen.getByRole('button', { name: '再試行' }).click();
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
 });

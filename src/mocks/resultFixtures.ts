@@ -107,7 +107,7 @@ export function resultForScenario(scenario: string): RaceResult {
   if (scenario === 'result_tie') {
     return tiedResult;
   }
-  if (scenario === 'historical') {
+  if (scenario === 'historical' || scenario === 'result_confirmed') {
     return confirmedResult;
   }
   return pendingResult;

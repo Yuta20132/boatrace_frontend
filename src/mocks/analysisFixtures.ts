@@ -1,4 +1,8 @@
 import type { Analysis, AnalysisPayload, EvidenceItem } from '../features/analysis/api';
+import {
+  PRED_001_STALE_SUMMARY,
+  PRED_002_SUMMARY,
+} from './predictionChanged';
 import type { MockScenario } from './raceFixtures';
 
 export const readyAnalysisPayload: AnalysisPayload = {
@@ -34,6 +38,39 @@ export const readyEvidence: EvidenceItem[] = [
   },
 ];
 
+export const pred002AnalysisPayload: AnalysisPayload = {
+  summary: PRED_002_SUMMARY,
+  observations: [
+    {
+      text: '新しい予測に対応する展示根拠。',
+      evidence_ids: ['ev_002'],
+    },
+  ],
+  limitations: ['本番進入は未確定。'],
+};
+
+export const pred001StaleAnalysisPayload: AnalysisPayload = {
+  summary: PRED_001_STALE_SUMMARY,
+  observations: [
+    {
+      text: '古い予測の解説は新しい予測へ混ぜない。',
+      evidence_ids: ['ev_001'],
+    },
+  ],
+  limitations: ['この解説は pred_001 用。'],
+};
+
+export const pred002Evidence: EvidenceItem[] = [
+  {
+    evidence_id: 'ev_002',
+    metric: 'exhibition_time_sec',
+    entry_number: 1,
+    value: 6.7,
+    unit: 'sec',
+    available_at_utc: '2026-12-19T11:21:00Z',
+  },
+];
+
 const ANALYSIS_RUNNING_DEBOUNCE_MS = 1_000;
 
 let analysisRunningCalls = 0;
@@ -50,6 +87,21 @@ export function analysisForScenario(
 ): Analysis | null {
   if (scenario === 'before_exhibition' || scenario === 'withdrawn' || scenario === 'cancelled') {
     return null;
+  }
+
+  if (scenario === 'prediction_changed') {
+    if (predictionId === 'pred_002') {
+      return {
+        prediction_id: 'pred_002',
+        status: 'ready',
+        payload: pred002AnalysisPayload,
+      };
+    }
+    return {
+      prediction_id: 'pred_001',
+      status: 'ready',
+      payload: pred001StaleAnalysisPayload,
+    };
   }
 
   if (scenario === 'analysis_running') {
@@ -123,7 +175,13 @@ export function detailAnalysisForScenario(
   return analysisForScenario(scenario, predictionId);
 }
 
-export function evidenceForScenario(scenario: MockScenario): EvidenceItem[] {
+export function evidenceForScenario(
+  scenario: MockScenario,
+  predictionId: string = 'pred_001',
+): EvidenceItem[] {
+  if (scenario === 'prediction_changed' && predictionId === 'pred_002') {
+    return pred002Evidence;
+  }
   if (scenario === 'evidence_missing') {
     return readyEvidence;
   }

@@ -4,10 +4,15 @@ import { useEffect } from 'react';
 import { useSearchParams } from 'react-router';
 import { keys } from '../api/queryKeys';
 import { FetchError } from '../components/FetchError';
+import { StaleUpdateNotice } from '../components/StaleUpdateNotice';
 import { fetchRaces, fetchStadiums } from '../features/races/api';
 import { RaceFilters } from '../features/races/RaceFilters';
 import { RaceList } from '../features/races/RaceList';
 import { todayInJapan } from '../lib/datetime';
+import {
+  readListScroll,
+  rememberListContext,
+} from '../lib/listNavigation';
 
 function parseStadium(value: string | null): number | null {
   if (!value) {
@@ -18,6 +23,10 @@ function parseStadium(value: string | null): number | null {
   }
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : 24;
+}
+
+function stadiumParam(stadium: number | null): string {
+  return stadium === null ? 'all' : String(stadium);
 }
 
 function stadiumLabel(
@@ -37,6 +46,7 @@ export function RaceListPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const date = searchParams.get('date') ?? todayInJapan();
   const stadium = parseStadium(searchParams.get('stadium'));
+  const stadiumQuery = stadiumParam(stadium);
   const scenario = searchParams.get('scenario');
 
   useEffect(() => {
@@ -45,9 +55,13 @@ export function RaceListPage() {
     }
     const params = new URLSearchParams(searchParams);
     params.set('date', date);
-    params.set('stadium', stadium === null ? 'all' : String(stadium));
+    params.set('stadium', stadiumQuery);
     setSearchParams(params, { replace: true });
-  }, [date, searchParams, setSearchParams, stadium]);
+  }, [date, searchParams, setSearchParams, stadiumQuery]);
+
+  useEffect(() => {
+    rememberListContext({ date, stadium: stadiumQuery });
+  }, [date, stadiumQuery]);
 
   const stadiumsQuery = useQuery({
     queryKey: ['stadiums'],
@@ -58,6 +72,17 @@ export function RaceListPage() {
     queryKey: [...keys.races(date, stadium), scenario],
     queryFn: ({ signal }) => fetchRaces(date, stadium, signal),
   });
+
+  useEffect(() => {
+    if (!racesQuery.data) {
+      return;
+    }
+    const saved = readListScroll(`${date}:${stadiumQuery}`);
+    if (saved === null) {
+      return;
+    }
+    window.scrollTo(0, saved);
+  }, [date, racesQuery.data, stadiumQuery]);
 
   function updateParams(next: { date?: string; stadium?: number | null }) {
     const params = new URLSearchParams(searchParams);
@@ -74,6 +99,8 @@ export function RaceListPage() {
   const updatedAtUtc = racesQuery.dataUpdatedAt
     ? new Date(racesQuery.dataUpdatedAt).toISOString()
     : null;
+  const showStale = racesQuery.isError && Boolean(racesQuery.data);
+  const showInitialError = racesQuery.isError && !racesQuery.data;
 
   return (
     <Container py="md">
@@ -92,11 +119,24 @@ export function RaceListPage() {
             void racesQuery.refetch();
           }}
         />
+        {stadiumsQuery.isPending ? <Skeleton height={36} /> : null}
         {racesQuery.isPending ? <Skeleton height={160} /> : null}
-        {racesQuery.isError ? (
+        {showInitialError ? (
           <FetchError error={racesQuery.error} onRetry={() => void racesQuery.refetch()} />
         ) : null}
-        {racesQuery.data ? <RaceList races={racesQuery.data.data} /> : null}
+        {showStale ? (
+          <StaleUpdateNotice
+            lastFetchedAtUtc={updatedAtUtc}
+            onRetry={() => void racesQuery.refetch()}
+          />
+        ) : null}
+        {racesQuery.data ? (
+          <RaceList
+            races={racesQuery.data.data}
+            listDate={date}
+            listStadium={stadiumQuery}
+          />
+        ) : null}
       </Stack>
     </Container>
   );

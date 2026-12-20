@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { keys } from '../../api/queryKeys';
+import { useDeadlineReached } from '../../lib/useDeadlineReached';
+import { useTabHidden } from '../../lib/useTabHidden';
 import { fetchAnalysis, isAnalysisGenerating } from './api';
 import {
   ANALYSIS_POLL_INTERVAL_MS,
   analysisPollLimitReached,
-  deadlineReached,
   getAnalysisPollCount,
   recordAnalysisPoll,
   shouldPollAnalysis,
@@ -21,24 +22,6 @@ type UseAnalysisOptions = {
   scenario: string | null;
 };
 
-function useTabHidden(): boolean {
-  const [hidden, setHidden] = useState(
-    typeof document === 'undefined' ? false : document.hidden,
-  );
-
-  useEffect(() => {
-    function onVisibilityChange() {
-      setHidden(document.hidden);
-    }
-    document.addEventListener('visibilitychange', onVisibilityChange);
-    return () => {
-      document.removeEventListener('visibilitychange', onVisibilityChange);
-    };
-  }, []);
-
-  return hidden;
-}
-
 export function useAnalysis({
   predictionId,
   predictionPublished,
@@ -49,24 +32,7 @@ export function useAnalysis({
   scenario,
 }: UseAnalysisOptions) {
   const tabHidden = useTabHidden();
-  const [, setDeadlineTick] = useState(0);
-  const closed = deadlineReached(closingAtUtc);
-
-  useEffect(() => {
-    if (!closingAtUtc) {
-      return;
-    }
-    const remainingMs = Date.parse(closingAtUtc) - Date.now();
-    if (!Number.isFinite(remainingMs) || remainingMs <= 0) {
-      return;
-    }
-    const timer = window.setTimeout(() => {
-      setDeadlineTick((value) => value + 1);
-    }, remainingMs);
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [closingAtUtc]);
+  const closed = useDeadlineReached(closingAtUtc);
   const pollEnabled =
     Boolean(predictionId) &&
     predictionPublished &&
