@@ -66,6 +66,12 @@ export type RaceDetail = RaceSummary & {
       limitations: string[];
     } | null;
   } | null;
+  /**
+   * Provisional mock warnings. The frontend design document says unavailable
+   * predictions show a reason from warnings, but it does not name the
+   * response shape. These strings are not the API contract.
+   */
+  warnings_provisional?: string[] | null;
 };
 
 export function fetchStadiums(signal?: AbortSignal) {

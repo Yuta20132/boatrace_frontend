@@ -1,5 +1,5 @@
 import { NativeSelect, Table, Text, TextInput } from '@mantine/core';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BoatBadge } from '../../components/BoatBadge';
 import { combinationKey, formatOdds, formatProbability } from '../../lib/formatters';
 import {
@@ -13,9 +13,11 @@ import styles from './TrifectaTable.module.css';
 
 type TrifectaTableProps = {
   rows: TrifectaRow[];
+  raceId?: string;
   oddsPending?: boolean;
   oddsUnavailable?: boolean;
   oddsSortLabel?: string;
+  oddsColumnHeading?: string;
 };
 
 function CombinationDisplay({ combination }: { combination: number[] }) {
@@ -48,14 +50,21 @@ function oddsLabel(
 
 export function TrifectaTable({
   rows,
+  raceId,
   oddsPending = false,
   oddsUnavailable = false,
   oddsSortLabel = '最新倍率で並べ替え',
+  oddsColumnHeading = '最新倍率',
 }: TrifectaTableProps) {
   const [query, setQuery] = useState('');
   const [firstPlace, setFirstPlace] = useState<number | null>(null);
   const [sortKey, setSortKey] = useState<TrifectaSortKey>('probability');
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
+
+  useEffect(() => {
+    setQuery('');
+    setFirstPlace(null);
+  }, [raceId]);
 
   const visibleRows = useMemo(() => {
     const filtered = filterTrifectaRows(rows, query, firstPlace);
@@ -127,6 +136,7 @@ export function TrifectaTable({
                   </button>
                 </Table.Th>
                 <Table.Th aria-sort={sortKey === 'odds' ? (sortDirection === 'desc' ? 'descending' : 'ascending') : 'none'}>
+                  <div>{oddsColumnHeading}</div>
                   <button
                     type="button"
                     className={styles.sortButton}
@@ -142,7 +152,7 @@ export function TrifectaTable({
               {visibleRows.map((row) => {
                 const key = combinationKey(row.combination);
                 return (
-                  <Table.Tr key={key} data-combination={key}>
+                  <Table.Tr key={key} data-combination={key} tabIndex={0}>
                     <Table.Td>{row.rank}</Table.Td>
                     <Table.Td>
                       <CombinationDisplay combination={row.combination} />

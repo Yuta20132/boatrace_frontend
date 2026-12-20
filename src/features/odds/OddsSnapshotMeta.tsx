@@ -5,12 +5,26 @@ import type { OddsSnapshot } from './api';
 type OddsSnapshotMetaProps = {
   snapshot: OddsSnapshot | null;
   asOf: string | null;
+  predictionAtUtc?: string | null;
 };
 
-export function OddsSnapshotMeta({ snapshot, asOf }: OddsSnapshotMetaProps) {
+export function OddsSnapshotMeta({
+  snapshot,
+  asOf,
+  predictionAtUtc = null,
+}: OddsSnapshotMetaProps) {
+  const heading = asOf
+    ? '参照時刻: 指定時点'
+    : predictionAtUtc
+      ? '参照時刻: 予測時点'
+      : '参照時刻: 最新';
+
   return (
     <Stack gap={4} aria-label="オッズの時刻">
-      <Text size="sm">{asOf ? '参照時刻: 指定時点' : '参照時刻: 最新'}</Text>
+      <Text size="sm">{heading}</Text>
+      {predictionAtUtc && !asOf ? (
+        <Timestamp label="予測時点" value={predictionAtUtc} />
+      ) : null}
       {asOf ? <Timestamp label="参照時刻" value={asOf} /> : null}
       <Timestamp
         label="配信元の更新時刻"

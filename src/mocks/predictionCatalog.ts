@@ -102,6 +102,20 @@ export function fullTrifectaCatalog(): CombinationProbability[] {
   ]).map(({ combination, probability }) => ({ combination, probability }));
 }
 
+export function trifectasForPrediction(
+  predictionId: string,
+  limit: number,
+): CombinationProbability[] {
+  const rows = trifectasForLimit(limit);
+  if (predictionId !== 'pred_002') {
+    return rows;
+  }
+  return rows.map((row, index) => ({
+    combination: [...row.combination],
+    probability: index === 0 ? 0.071 : row.probability,
+  }));
+}
+
 export function trifectasForLimit(limit: number): CombinationProbability[] {
   if (limit === 1) {
     return predictionFixture.data.trifectas.map((item) => ({

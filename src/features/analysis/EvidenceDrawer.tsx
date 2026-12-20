@@ -1,4 +1,4 @@
-import { Drawer, Stack, Text } from '@mantine/core';
+import { Button, Drawer, Stack, Text } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import { BoatBadge } from '../../components/BoatBadge';
 import { Timestamp } from '../../components/Timestamp';
@@ -12,6 +12,7 @@ type EvidenceDrawerProps = {
   evidenceList: EvidenceItem[] | null;
   loading: boolean;
   failed: boolean;
+  onRetry?: () => void;
 };
 
 export function EvidenceDrawer({
@@ -21,6 +22,7 @@ export function EvidenceDrawer({
   evidenceList,
   loading,
   failed,
+  onRetry,
 }: EvidenceDrawerProps) {
   const isSmartphone = useMediaQuery('(max-width: 61.99em)');
   const resolved = mapEvidenceIds(evidenceIds, failed ? [] : evidenceList);
@@ -37,7 +39,17 @@ export function EvidenceDrawer({
     >
       <Stack gap="md" aria-label="根拠一覧">
         {loading ? <Text>根拠を取得中</Text> : null}
-        {!loading
+        {!loading && failed ? (
+          <Stack gap="sm">
+            <Text>根拠を取得できません</Text>
+            {onRetry ? (
+              <Button variant="light" onClick={onRetry}>
+                再試行
+              </Button>
+            ) : null}
+          </Stack>
+        ) : null}
+        {!loading && !failed
           ? resolved.map((item) => {
               if (item.kind === 'missing') {
                 return (
