@@ -11,6 +11,18 @@ test('opens Omura 12R from the race list', async ({ page }) => {
   await expect(page.getByRole('heading', { name: '大村 12R' })).toBeVisible();
 });
 
+test('offers only venues racing on the selected day', async ({ page }) => {
+  await page.goto('/races?date=2026-12-19&stadium=24');
+  const select = page.getByRole('combobox', { name: '場' });
+  await expect(select).toHaveValue('大村');
+  await select.click();
+  await expect(page.getByRole('option')).toHaveText(['全場', '大村', '仮置き場']);
+  await page.getByRole('option', { name: '仮置き場' }).click();
+  await expect(page).toHaveURL(/stadium=99/);
+  await expect(page.getByRole('link', { name: '12R' })).toHaveCount(0);
+  await expect(page.getByRole('cell', { name: '仮置き場' })).toBeVisible();
+});
+
 test('changes the mock list with 前日, 今日, and 翌日', async ({ page }) => {
   await page.goto('/races?date=2026-12-19&stadium=24');
   await expect(page.getByRole('link', { name: '12R' })).toBeVisible();
@@ -29,7 +41,11 @@ test('changes the mock list with 前日, 今日, and 翌日', async ({ page }) =
   await page.getByRole('button', { name: '前日' }).click();
   await expect(page).toHaveURL(/date=2026-12-18/);
   await expect(page.getByText('この日は開催がありません')).toBeVisible();
-  await expect(page.getByText('場 大村')).toBeVisible();
+  await expect(page.getByText('場 全場')).toBeVisible();
+  await expect(page).toHaveURL(/stadium=all/);
+  await page.getByRole('combobox', { name: '場' }).click();
+  await expect(page.getByRole('option')).toHaveText(['全場']);
+  await page.keyboard.press('Escape');
 
   await page.getByRole('button', { name: '今日' }).click();
   const today = new Intl.DateTimeFormat('en-CA', {

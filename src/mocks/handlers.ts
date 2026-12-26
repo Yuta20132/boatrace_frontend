@@ -35,6 +35,7 @@ import { resetRefreshFailCounts, shouldFailRefresh } from './refreshFail';
 import { resultForScenario } from './resultFixtures';
 
 const stadiums = [
+  { stadium_number: 1, stadium_name: '桐生' },
   { stadium_number: 24, stadium_name: '大村' },
   {
     stadium_number: FICTIONAL_STADIUM_NUMBER,
