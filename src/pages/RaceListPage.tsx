@@ -1,5 +1,7 @@
-import { Anchor, Container, Group, Skeleton, Stack, Title } from '@mantine/core';
+import { Container, Skeleton, Stack } from '@mantine/core';
+import { IconHistory } from '@tabler/icons-react';
 import { Link } from 'react-router';
+import styles from './RaceListPage.module.css';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router';
@@ -104,47 +106,58 @@ export function RaceListPage() {
   const showInitialError = racesQuery.isError && !racesQuery.data;
 
   return (
-    <Container py="md">
-      <Stack>
-        <Group justify="space-between" align="center">
-          <Title order={1}>開催一覧</Title>
-          <Anchor component={Link} to={`/paper?start_date=${date}&end_date=${date}`}>
-            仮想購入履歴
-          </Anchor>
-        </Group>
-        <RaceFilters
-          date={date}
-          stadium={stadium}
-          stadiumName={stadiumLabel(stadium, stadiumsQuery.data?.data ?? [])}
-          stadiums={stadiumsQuery.data?.data ?? []}
-          updatedAtUtc={updatedAtUtc}
-          onDateChange={(nextDate) => updateParams({ date: nextDate })}
-          onStadiumChange={(nextStadium) => updateParams({ stadium: nextStadium })}
-          onReload={() => {
-            void stadiumsQuery.refetch();
-            void racesQuery.refetch();
-          }}
-        />
-        {stadiumsQuery.isPending ? <Skeleton height={36} /> : null}
-        {racesQuery.isPending ? <Skeleton height={160} /> : null}
-        {showInitialError ? (
-          <FetchError error={racesQuery.error} onRetry={() => void racesQuery.refetch()} />
-        ) : null}
-        {showStale ? (
-          <StaleUpdateNotice
-            lastFetchedAtUtc={updatedAtUtc}
-            onRetry={() => void racesQuery.refetch()}
-          />
-        ) : null}
-        {racesQuery.data ? (
-          <RaceList
-            races={racesQuery.data.data}
+    <>
+      <header className={styles.bar}>
+        <Container size="lg" className={styles.nav}>
+          <div className={styles.brand}>
+            <svg width="41" height="32" viewBox="0 0 41 32" aria-hidden="true">
+              <path fill="#1557db" d="M0 18 13 2h23l-5 6H16l-3 4h14l-5 6z"/>
+              <path fill="#08b8d8" d="M0 21h24l12-15h5L26 27H5z"/>
+            </svg>
+            BOAT RACE
+          </div>
+          <Link to={`/paper?start_date=${date}&end_date=${date}`}>
+            <IconHistory size={19} /> 仮想購入履歴
+          </Link>
+        </Container>
+      </header>
+      <Container component="main" size="lg" py="lg">
+        <Stack gap="lg">
+          <RaceFilters
+            date={date}
+            stadium={stadium}
+            stadiumName={stadiumLabel(stadium, stadiumsQuery.data?.data ?? [])}
             stadiums={stadiumsQuery.data?.data ?? []}
-            listDate={date}
-            listStadium={stadiumQuery}
+            updatedAtUtc={updatedAtUtc}
+            onDateChange={(nextDate) => updateParams({ date: nextDate })}
+            onStadiumChange={(nextStadium) => updateParams({ stadium: nextStadium })}
+            refreshing={racesQuery.isFetching || stadiumsQuery.isFetching}
+            onReload={() => {
+              void stadiumsQuery.refetch();
+              void racesQuery.refetch();
+            }}
           />
-        ) : null}
-      </Stack>
-    </Container>
+          {stadiumsQuery.isPending ? <Skeleton height={36} /> : null}
+          {racesQuery.isPending ? <Skeleton height={160} /> : null}
+          {showInitialError ? (
+            <FetchError error={racesQuery.error} onRetry={() => void racesQuery.refetch()} />
+          ) : null}
+          {showStale ? (
+            <StaleUpdateNotice
+              lastFetchedAtUtc={updatedAtUtc}
+              onRetry={() => void racesQuery.refetch()}
+            />
+          ) : null}
+          {racesQuery.data ? (
+            <RaceList
+              races={racesQuery.data.data}
+              stadiums={stadiumsQuery.data?.data ?? []}
+              listDate={date}
+              listStadium={stadiumQuery}
+            />
+          ) : null}
+        </Stack>
+      </Container>
+    </>
   );
 }

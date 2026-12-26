@@ -1,6 +1,9 @@
-import { Button, Group, Select, Stack, Text } from '@mantine/core';
-import { Timestamp } from '../../components/Timestamp';
-import { formatJapanDate, shiftJapanDate, todayInJapan } from '../../lib/datetime';
+import { Button, Group, Select, Title } from '@mantine/core';
+import {
+  IconCalendarEvent, IconChevronLeft, IconChevronRight, IconMapPin, IconRefresh,
+} from '@tabler/icons-react';
+import styles from './Schedule.module.css';
+import { formatJapanDate, formatJapanDateTime, shiftJapanDate, todayInJapan } from '../../lib/datetime';
 import type { Stadium } from './api';
 
 type RaceFiltersProps = {
@@ -11,6 +14,7 @@ type RaceFiltersProps = {
   updatedAtUtc: string | null;
   onDateChange: (date: string) => void;
   onStadiumChange: (stadium: number | null) => void;
+  refreshing?: boolean;
   onReload: () => void;
 };
 
@@ -22,30 +26,37 @@ export function RaceFilters({
   updatedAtUtc,
   onDateChange,
   onStadiumChange,
+  refreshing,
   onReload,
 }: RaceFiltersProps) {
   return (
-    <Stack gap="sm">
-      <Group align="center" justify="space-between" wrap="wrap">
-        <Group gap="md" wrap="wrap">
-          <Text>日付 {formatJapanDate(date)}</Text>
-          <Text>場 {stadiumName}</Text>
-          <Timestamp label="更新時刻" value={updatedAtUtc} />
+    <section className={styles.panel}>
+      <div className={styles.banner}>
+        <Title order={1}>開催一覧</Title>
+        <Group gap="md" className={styles.context}>
+          <span><IconCalendarEvent size={19} />日付 {formatJapanDate(date)}</span>
+          <span><IconMapPin size={19} />場 {stadiumName}</span>
         </Group>
-        <Button onClick={onReload}>再読み込み</Button>
-      </Group>
-      <Group align="end" wrap="wrap">
-        <Button variant="default" onClick={() => onDateChange(shiftJapanDate(date, -1))}>
-          前日
-        </Button>
-        <Button variant="default" onClick={() => onDateChange(todayInJapan())}>
-          今日
-        </Button>
-        <Button variant="default" onClick={() => onDateChange(shiftJapanDate(date, 1))}>
-          翌日
-        </Button>
+      </div>
+      <div className={styles.toolbar}>
+        <Button.Group className={styles.days}>
+          <Button variant="default" leftSection={<IconChevronLeft size={16} />}
+            onClick={() => onDateChange(shiftJapanDate(date, -1))}>
+            前日
+          </Button>
+          <Button variant="default" onClick={() => onDateChange(todayInJapan())}>
+            今日
+          </Button>
+          <Button variant="default" rightSection={<IconChevronRight size={16} />}
+            onClick={() => onDateChange(shiftJapanDate(date, 1))}>
+            翌日
+          </Button>
+        </Button.Group>
         <Select
-          label="場"
+          className={styles.venue}
+          aria-label="場"
+          leftSection={<IconMapPin size={17} />}
+          allowDeselect={false}
           value={stadium === null ? 'all' : String(stadium)}
           data={[
             { value: 'all', label: '全場' },
@@ -62,7 +73,11 @@ export function RaceFilters({
             onStadiumChange(Number(value));
           }}
         />
-      </Group>
-    </Stack>
+        <span className={styles.updated}>更新時刻 {formatJapanDateTime(updatedAtUtc)}</span>
+        <Button loading={refreshing} onClick={onReload} leftSection={<IconRefresh size={17} />}>
+          再読み込み
+        </Button>
+      </div>
+    </section>
   );
 }

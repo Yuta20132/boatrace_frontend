@@ -22,7 +22,9 @@ describe('TopCombinations', () => {
     );
 
     expect(screen.getByRole('heading', { name: '上位5組' })).toBeInTheDocument();
-    expect(screen.getByText(/1-3-2 8\.4%/)).toBeInTheDocument();
+    const first = screen.getAllByRole('listitem')[0];
+    expect(first).toHaveTextContent('1-3-2');
+    expect(first).toHaveTextContent('8.4%');
     expect(screen.getByText(/上位5組の合計を100%にはしていません/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '全120組を見る' })).toHaveAttribute(
       'href',

@@ -1,4 +1,5 @@
-import { List, Stack, Text, Title } from '@mantine/core';
+import styles from './TopCombinations.module.css';
+import { Stack, Text, Title } from '@mantine/core';
 import { Link } from 'react-router';
 import { BoatBadge } from '../../components/BoatBadge';
 import { combinationKey, formatProbability } from '../../lib/formatters';
@@ -25,20 +26,22 @@ export function TopCombinations({
       <Text size="sm">
         各組の確率を表示しています。上位5組の合計を100%にはしていません。
       </Text>
-      <List aria-label="上位5組">
+      <ol className={styles.list} aria-label="上位5組">
         {topFive.map((item) => (
-          <List.Item key={combinationKey(item.combination)}>
-            {item.rank}.{' '}
-            {item.combination.map((boat, index) => (
-              <span key={`${combinationKey(item.combination)}-${index}`}>
-                {index > 0 ? '-' : null}
-                <BoatBadge entryNumber={boat} />
-              </span>
-            ))}{' '}
-            {combinationKey(item.combination)} {formatProbability(item.probability)}
-          </List.Item>
+          <li key={combinationKey(item.combination)}>
+            <span>{item.rank}位</span>
+            <span>
+              {item.combination.map((boat, index) => (
+                <span key={`${combinationKey(item.combination)}-${index}`}>
+                  {index > 0 ? '-' : null}
+                  <BoatBadge entryNumber={boat} />
+                </span>
+              ))}
+            </span>
+            <strong>{formatProbability(item.probability)}</strong>
+          </li>
         ))}
-      </List>
+      </ol>
       <Link to={allCombinationsTo}>全120組を見る</Link>
     </Stack>
   );
