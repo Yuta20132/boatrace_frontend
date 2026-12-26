@@ -341,7 +341,6 @@ test('shows every tied winning combination on the result tab', async ({
 }) => {
   await page.goto('/races/48201?tab=result&scenario=result_tie');
   await expect(page.getByLabel('確定結果の内容')).toBeVisible();
-  await expect(page.getByText(/API契約ではありません/)).toBeVisible();
   await expect(page.getByLabel('的中組番')).toContainText('1-2-3');
   await expect(page.getByLabel('的中組番')).toContainText('1-3-2');
   await expect(page.getByText('4号艇を返還')).toBeVisible();
@@ -415,7 +414,7 @@ test('clears combination search and first-place filter after changing race', asy
   await expect(page.getByText('120組を表示')).toBeVisible();
 });
 
-test('sends prediction_at_utc only on the latest prediction-time odds request', async ({
+test('loads prediction-time odds with as_of equal to prediction_at_utc', async ({
   page,
 }) => {
   const oddsRequests: string[] = [];
@@ -433,16 +432,10 @@ test('sends prediction_at_utc only on the latest prediction-time odds request', 
     .poll(() =>
       oddsRequests.some(
         (url) =>
-          new URL(url).searchParams.get('prediction_at_utc') ===
-          '2026-12-19T11:35:00Z',
+          new URL(url).searchParams.get('as_of') === '2026-12-19T11:35:00Z',
       ),
     )
     .toBe(true);
-  expect(
-    oddsRequests
-      .filter((url) => new URL(url).searchParams.has('prediction_at_utc'))
-      .every((url) => !new URL(url).searchParams.has('as_of')),
-  ).toBe(true);
 
   oddsRequests.length = 0;
   await page.goto('/races/48201?tab=trifectas&as_of=2026-12-19T11:36:00Z');
@@ -452,10 +445,28 @@ test('sends prediction_at_utc only on the latest prediction-time odds request', 
   expect(
     oddsRequests.every(
       (url) =>
-        new URL(url).searchParams.get('as_of') === '2026-12-19T11:36:00Z' &&
-        !new URL(url).searchParams.has('prediction_at_utc'),
+        new URL(url).searchParams.get('as_of') === '2026-12-19T11:36:00Z',
     ),
   ).toBe(true);
+});
+
+test('shows empty paper comparison and history without treating them as errors', async ({
+  page,
+}) => {
+  await page.goto('/races/48201?tab=paper');
+  await expect(page.getByRole('alert', { name: '仮想購入' })).toBeVisible();
+  await expect(
+    page.getByText('公開済みの仮想購入はありません。予測待ち、または公開前です。'),
+  ).toBeVisible();
+  await expect(page.getByText('取得に失敗しました')).toHaveCount(0);
+
+  await page.goto('/paper?start_date=2026-12-19&end_date=2026-12-19');
+  await expect(page.getByRole('heading', { name: '仮想購入履歴' })).toBeVisible();
+  await expect(page.getByLabel('戦略別の精算')).toBeVisible();
+  await expect(
+    page.getByText('この期間の公開済み仮想購入はありません。'),
+  ).toBeVisible();
+  await expect(page.getByText('取得に失敗しました')).toHaveCount(0);
 });
 
 test('shows an unavailable reason from provisional warnings', async ({ page }) => {

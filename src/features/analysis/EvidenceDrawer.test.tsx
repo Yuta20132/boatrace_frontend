@@ -17,6 +17,8 @@ describe('EvidenceDrawer', () => {
             entry_number: 1,
             value: 6.71,
             unit: 'sec',
+            source_table: 'entry_previews',
+            fetch_id: '900101',
             available_at_utc: '2026-12-19T11:20:00Z',
           },
         ]}
@@ -43,6 +45,8 @@ describe('EvidenceDrawer', () => {
             entry_number: 1,
             value: 6.72,
             unit: 'sec',
+            source_table: 'entry_previews',
+            fetch_id: '900101',
             available_at_utc: '2026-12-19T11:20:00Z',
           },
         ]}

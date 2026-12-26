@@ -22,7 +22,7 @@ export function mapEvidenceIds(
 }
 
 export function formatEvidenceValue(
-  value: number | string | null | undefined,
+  value: number | string | boolean | null | undefined,
 ): string {
   if (value === null || value === undefined || value === '') {
     return '—';

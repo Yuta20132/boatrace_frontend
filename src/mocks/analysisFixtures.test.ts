@@ -40,7 +40,7 @@ describe('analysis mocks', () => {
     );
     expect(
       raceDetailForScenario('evidence_missing').analysis?.payload
-        ?.observations[0]?.evidence_ids,
+        ?.observations?.[0]?.evidence_ids,
     ).toEqual(['ev_missing']);
   });
 

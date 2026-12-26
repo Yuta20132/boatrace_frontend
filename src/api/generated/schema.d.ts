@@ -4,6 +4,40 @@
  */
 
 export interface paths {
+    "/api/v1/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** プロセスの稼働状態を確認する */
+        get: operations["get_health_api_v1_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** DB疎通を含む稼働準備状態を確認する */
+        get: operations["get_ready_api_v1_ready_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/stadiums": {
         parameters: {
             query?: never;
@@ -11,24 +45,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Stadium list */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
+        /** 場番号・場名の一覧を取得する */
+        get: operations["list_stadiums_api_v1_stadiums_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -44,27 +62,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: {
-            parameters: {
-                query?: {
-                    date?: string;
-                    stadium_number?: number;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Race list */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
+        /** 指定日のレース一覧を取得する */
+        get: operations["list_races_api_v1_races_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -80,28 +79,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: {
-            parameters: {
-                query?: {
-                    as_of?: string;
-                };
-                header?: never;
-                path: {
-                    race_id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Race detail */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
+        /** レース詳細を取得する */
+        get: operations["get_race_detail_api_v1_races__race_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -117,26 +96,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    race_id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Prediction status */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
+        /** レースの有効な予測概要を取得する */
+        get: operations["get_race_prediction_summary_api_v1_races__race_id__predictions_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -152,49 +113,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: {
-            parameters: {
-                query?: {
-                    limit?: number;
-                    as_of?: string;
-                };
-                header?: never;
-                path: {
-                    prediction_id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Prediction distribution */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: {
-                                race_id: string;
-                                prediction_id: string;
-                                run_id: string;
-                                prediction_at_utc: string;
-                                published_at_utc: string;
-                                first_place_probabilities: number[];
-                                trifectas: {
-                                    combination: number[];
-                                    probability: number;
-                                }[];
-                            };
-                            meta: {
-                                total?: number;
-                                limit?: number;
-                                as_of?: string;
-                            };
-                        };
-                    };
-                };
-            };
-        };
+        /** 予測IDに紐づく3連単・1着確率を取得する */
+        get: operations["get_prediction_detail_api_v1_predictions__prediction_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -210,26 +130,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    prediction_id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Analysis */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
+        /** 指定予測の公開済み解説または生成状態を取得する */
+        get: operations["get_prediction_analysis_api_v1_predictions__prediction_id__analysis_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -245,26 +147,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    prediction_id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Evidence */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
+        /** 指定予測の解説に使った根拠一覧を取得する */
+        get: operations["get_prediction_evidence_api_v1_predictions__prediction_id__evidence_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -280,26 +164,42 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    race_id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Odds */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
+        /** 参照時刻までの最新3連単オッズを取得する */
+        get: operations["get_race_odds_api_v1_races__race_id__odds_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/races/{race_id}/paper-predictions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
+        /** 大村の固定版・四半期版の公開予測、仮想購入判定、解説を比較する */
+        get: operations["paper_predictions_api_v1_races__race_id__paper_predictions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/paper/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 開催日（日本時間）で仮想購入・見送り履歴と戦略別の精算済み収支を取得する */
+        get: operations["paper_history_api_v1_paper_history_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -315,26 +215,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    race_id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Result */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
+        /** レースの確定結果を取得する */
+        get: operations["get_race_result_api_v1_races__race_id__result_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -346,7 +228,768 @@ export interface paths {
 }
 export type webhooks = Record<string, never>;
 export interface components {
-    schemas: never;
+    schemas: {
+        /** AnalysisData */
+        AnalysisData: {
+            /**
+             * Analysis Id
+             * @example ana_001
+             */
+            analysis_id?: string | null;
+            /**
+             * Prediction Id
+             * @example pred_001
+             */
+            prediction_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "running" | "ready" | "fallback" | "failed";
+            /** Published At Utc */
+            published_at_utc?: string | null;
+            payload?: components["schemas"]["AnalysisPayload"] | null;
+        };
+        /** AnalysisMeta */
+        AnalysisMeta: {
+            /** As Of */
+            as_of: string;
+            /**
+             * Retry After Seconds
+             * @example 5
+             */
+            retry_after_seconds?: number | null;
+        };
+        /** AnalysisObservation */
+        AnalysisObservation: {
+            /**
+             * Text
+             * @example 1号艇の通常展示タイムは6.72秒です。
+             */
+            text: string;
+            /**
+             * Evidence Ids
+             * @example [
+             *       "e1"
+             *     ]
+             */
+            evidence_ids?: string[];
+        };
+        /** AnalysisPayload */
+        AnalysisPayload: {
+            /**
+             * Summary
+             * @example 3連単の予測確率は1-3-2が最も高く、8.4%です。
+             */
+            summary: string;
+            /** Observations */
+            observations?: components["schemas"]["AnalysisObservation"][];
+            /** Limitations */
+            limitations?: string[];
+        };
+        /** AnalysisResponse */
+        AnalysisResponse: {
+            data: components["schemas"]["AnalysisData"];
+            meta: components["schemas"]["AnalysisMeta"];
+        };
+        /** AsOfCountMeta */
+        AsOfCountMeta: {
+            /** As Of */
+            as_of: string;
+            /** Count */
+            count: number;
+        };
+        /** AsOfMeta */
+        AsOfMeta: {
+            /** As Of */
+            as_of: string;
+        };
+        /** ComparisonResponse */
+        ComparisonResponse: {
+            /** Data */
+            data: components["schemas"]["PaperPrediction"][];
+            meta: components["schemas"]["AsOfCountMeta"];
+        };
+        /** CountMeta */
+        CountMeta: {
+            /** Count */
+            count: number;
+        };
+        /** Decision */
+        Decision: {
+            /** Ticket */
+            ticket: string | null;
+            /** Votes */
+            votes: number;
+            /** Band12 */
+            band12: number;
+            /** Band10 */
+            band10: number;
+            /** A Class */
+            a_class: number;
+            /** Gap */
+            gap: number;
+            /** Matches */
+            matches: {
+                [key: string]: boolean;
+            };
+            /** Blocked */
+            blocked: ("tie" | "tailwind" | "wind_3") | null;
+            /** Decisions */
+            decisions: {
+                [key: string]: "buy" | "outside_rule" | "tie" | "tailwind" | "wind_3";
+            };
+        };
+        /** EntryResult */
+        EntryResult: {
+            /** Entry Number */
+            entry_number: number;
+            /** Finish Order */
+            finish_order?: number | null;
+            /** Start Timing */
+            start_timing?: number | null;
+            /** Course */
+            course?: number | null;
+            /** Status Code */
+            status_code?: string | null;
+        };
+        /** ErrorDetail */
+        ErrorDetail: {
+            /**
+             * Code
+             * @example invalid_parameter
+             */
+            code: string;
+            /**
+             * Message
+             * @example limitは1〜120で指定してください。
+             */
+            message: string;
+            /**
+             * Request Id
+             * @example req_001
+             */
+            request_id: string;
+        };
+        /** ErrorResponse */
+        ErrorResponse: {
+            error: components["schemas"]["ErrorDetail"];
+        };
+        /** EvidenceItem */
+        EvidenceItem: {
+            /**
+             * Evidence Id
+             * @example e1
+             */
+            evidence_id: string;
+            /**
+             * Metric
+             * @example exhibition_time_sec
+             */
+            metric: string;
+            /**
+             * Entry Number
+             * @example 1
+             */
+            entry_number?: number | null;
+            /**
+             * Value
+             * @example 6.72
+             */
+            value?: number | string | boolean | null;
+            /**
+             * Unit
+             * @example sec
+             */
+            unit?: string | null;
+            /**
+             * Source Table
+             * @example entry_previews
+             */
+            source_table: string;
+            /**
+             * Fetch Id
+             * @example 900101
+             */
+            fetch_id: string;
+            /** Available At Utc */
+            available_at_utc: string;
+        };
+        /** EvidenceListData */
+        EvidenceListData: {
+            /**
+             * Prediction Id
+             * @example pred_001
+             */
+            prediction_id: string;
+            /** Items */
+            items: components["schemas"]["EvidenceItem"][];
+        };
+        /** EvidenceListResponse */
+        EvidenceListResponse: {
+            data: components["schemas"]["EvidenceListData"];
+            meta: components["schemas"]["AsOfMeta"];
+        };
+        /** HealthData */
+        HealthData: {
+            /**
+             * Status
+             * @default ok
+             * @constant
+             */
+            status: "ok";
+        };
+        /** HealthMeta */
+        HealthMeta: {
+            /** Checked At Utc */
+            checked_at_utc: string;
+        };
+        /** HealthResponse */
+        HealthResponse: {
+            data: components["schemas"]["HealthData"];
+            meta: components["schemas"]["HealthMeta"];
+        };
+        /** HistoryResponse */
+        HistoryResponse: {
+            /** Data */
+            data: components["schemas"]["PaperEntry"][];
+            /** Totals */
+            totals: components["schemas"]["Totals"][];
+            meta: components["schemas"]["AsOfCountMeta"];
+        };
+        /** OddsData */
+        OddsData: {
+            /**
+             * Race Id
+             * @example 48201
+             */
+            race_id: string;
+            /**
+             * Fetch Id
+             * @example 900201
+             */
+            fetch_id?: string | null;
+            /**
+             * Is Closing
+             * @default false
+             */
+            is_closing: boolean;
+            /** Updated At Utc */
+            updated_at_utc?: string | null;
+            /** Available At Utc */
+            available_at_utc?: string | null;
+            /** Trifectas */
+            trifectas?: components["schemas"]["TrifectaOddsItem"][];
+        };
+        /** OddsResponse */
+        OddsResponse: {
+            data: components["schemas"]["OddsData"];
+            meta: components["schemas"]["AsOfMeta"];
+        };
+        /** PaperEntry */
+        PaperEntry: {
+            /** Race Id */
+            race_id: string;
+            /**
+             * Race Date
+             * Format: date
+             */
+            race_date: string;
+            /** Stadium Number */
+            stadium_number: number;
+            /** Race Number */
+            race_number: number;
+            /** Prediction Id */
+            prediction_id: string;
+            /** Published At Utc */
+            published_at_utc: string;
+            /**
+             * Family
+             * @enum {string}
+             */
+            family: "fixed" | "quarterly";
+            /**
+             * Strategy
+             * @enum {string}
+             */
+            strategy: "4-B" | "at_least_two" | "all_three";
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "buy" | "outside_rule" | "tie" | "tailwind" | "wind_3";
+            /** Ticket */
+            ticket: string | null;
+            /** Stake Yen */
+            stake_yen: number;
+            /** Settled At Utc */
+            settled_at_utc?: string | null;
+            /** Outcome */
+            outcome?: ("hit" | "miss" | "refund") | null;
+            /** Returned Yen */
+            returned_yen?: number | null;
+            /** Net Yen */
+            net_yen?: number | null;
+        };
+        /** PaperPrediction */
+        PaperPrediction: {
+            /**
+             * Family
+             * @enum {string}
+             */
+            family: "fixed" | "quarterly";
+            prediction: components["schemas"]["PredictionDetailData"];
+            decision: components["schemas"]["Decision"];
+            /** Stakes Yen */
+            stakes_yen: {
+                [key: string]: number;
+            };
+            analysis: components["schemas"]["AnalysisData"];
+        };
+        /** PayoutItem */
+        PayoutItem: {
+            /**
+             * Bet Type
+             * @example trifecta
+             */
+            bet_type: string;
+            /**
+             * Combination
+             * @example 1-3-2
+             */
+            combination: string;
+            /**
+             * Payout Yen
+             * @example 1140
+             */
+            payout_yen: number;
+            /**
+             * Popularity
+             * @example 3
+             */
+            popularity?: number | null;
+        };
+        /** PredictionDetailData */
+        PredictionDetailData: {
+            /**
+             * Race Id
+             * @example 48201
+             */
+            race_id: string;
+            /**
+             * Prediction Id
+             * @example pred_001
+             */
+            prediction_id: string;
+            /**
+             * Run Id
+             * @example v001_baseline_20261219_010000
+             */
+            run_id: string;
+            /** Prediction At Utc */
+            prediction_at_utc: string;
+            /** Published At Utc */
+            published_at_utc: string;
+            /** First Place Probabilities */
+            first_place_probabilities: number[];
+            /** Trifectas */
+            trifectas: components["schemas"]["TrifectaItem"][];
+        };
+        /** PredictionDetailResponse */
+        PredictionDetailResponse: {
+            data: components["schemas"]["PredictionDetailData"];
+            meta: components["schemas"]["TrifectaListMeta"];
+        };
+        /** PredictionSummaryData */
+        PredictionSummaryData: {
+            /**
+             * Race Id
+             * @example 48201
+             */
+            race_id: string;
+            /**
+             * Prediction Id
+             * @example pred_001
+             */
+            prediction_id?: string | null;
+            /**
+             * Run Id
+             * @example v001_baseline_20261219_010000
+             */
+            run_id?: string | null;
+            /** Prediction At Utc */
+            prediction_at_utc?: string | null;
+            /** Published At Utc */
+            published_at_utc?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "ready" | "unavailable";
+        };
+        /** PredictionSummaryResponse */
+        PredictionSummaryResponse: {
+            data: components["schemas"]["PredictionSummaryData"];
+            meta: components["schemas"]["AsOfMeta"];
+        };
+        /** RaceConditions */
+        RaceConditions: {
+            /**
+             * Is Fixed Entry
+             * @default false
+             */
+            is_fixed_entry: boolean;
+            /**
+             * Has Stabilizer
+             * @default false
+             */
+            has_stabilizer: boolean;
+            /**
+             * Is Cancelled
+             * @default false
+             */
+            is_cancelled: boolean;
+            /** Withdrawn Entries */
+            withdrawn_entries?: number[];
+        };
+        /** RaceDetailData */
+        RaceDetailData: {
+            race: components["schemas"]["RaceInfo"];
+            /** Entries */
+            entries: components["schemas"]["RaceEntry"][];
+            weather?: components["schemas"]["RaceWeather"] | null;
+            conditions: components["schemas"]["RaceConditions"];
+            prediction?: components["schemas"]["RaceDetailPrediction"] | null;
+            analysis?: components["schemas"]["AnalysisData"] | null;
+            /** Warnings */
+            warnings?: string[];
+        };
+        /** RaceDetailPrediction */
+        RaceDetailPrediction: {
+            /**
+             * Prediction Id
+             * @example pred_001
+             */
+            prediction_id: string;
+            /**
+             * Run Id
+             * @example v001_baseline_20261219_010000
+             */
+            run_id: string;
+            /** Prediction At Utc */
+            prediction_at_utc: string;
+            /** Published At Utc */
+            published_at_utc: string;
+            /** Top Trifectas */
+            top_trifectas: components["schemas"]["TrifectaItem"][];
+        };
+        /** RaceDetailResponse */
+        RaceDetailResponse: {
+            data: components["schemas"]["RaceDetailData"];
+            meta: components["schemas"]["AsOfMeta"];
+        };
+        /** RaceEntry */
+        RaceEntry: {
+            /** Entry Number */
+            entry_number: number;
+            /** Racer Number */
+            racer_number?: string | null;
+            /** Racer Name */
+            racer_name?: string | null;
+            /** Average St */
+            average_st?: number | null;
+            /** Exhibition Time Sec */
+            exhibition_time_sec?: number | null;
+            /** Exhibition St */
+            exhibition_st?: number | null;
+            /** Exhibition Course */
+            exhibition_course?: number | null;
+        };
+        /** RaceInfo */
+        RaceInfo: {
+            /**
+             * Race Id
+             * @example 48201
+             */
+            race_id: string;
+            /**
+             * Race Date
+             * Format: date
+             * @example 2026-12-19
+             */
+            race_date: string;
+            /**
+             * Stadium Number
+             * @example 24
+             */
+            stadium_number: number;
+            /**
+             * Race Number
+             * @example 12
+             */
+            race_number: number;
+            /** Closed At Utc */
+            closed_at_utc: string;
+            /**
+             * Race Status
+             * @enum {string}
+             */
+            race_status: "scheduled" | "open" | "closed" | "finished" | "cancelled";
+            /**
+             * Prediction Status
+             * @enum {string}
+             */
+            prediction_status: "pending" | "ready" | "unavailable";
+            /**
+             * Title
+             * @example 優勝戦
+             */
+            title?: string | null;
+            /**
+             * Distance M
+             * @example 1800
+             */
+            distance_m?: number | null;
+        };
+        /** RaceListResponse */
+        RaceListResponse: {
+            /** Data */
+            data: components["schemas"]["RaceSummary"][];
+            meta: components["schemas"]["AsOfCountMeta"];
+        };
+        /** RaceSummary */
+        RaceSummary: {
+            /**
+             * Race Id
+             * @example 48201
+             */
+            race_id: string;
+            /**
+             * Race Date
+             * Format: date
+             * @example 2026-12-19
+             */
+            race_date: string;
+            /**
+             * Stadium Number
+             * @example 24
+             */
+            stadium_number: number;
+            /**
+             * Race Number
+             * @example 12
+             */
+            race_number: number;
+            /** Closed At Utc */
+            closed_at_utc: string;
+            /**
+             * Race Status
+             * @enum {string}
+             */
+            race_status: "scheduled" | "open" | "closed" | "finished" | "cancelled";
+            /**
+             * Prediction Status
+             * @enum {string}
+             */
+            prediction_status: "pending" | "ready" | "unavailable";
+        };
+        /** RaceWeather */
+        RaceWeather: {
+            /** Wind Speed Mps */
+            wind_speed_mps?: number | null;
+            /** Wave Height Cm */
+            wave_height_cm?: number | null;
+            /** Water Temperature C */
+            water_temperature_c?: number | null;
+        };
+        /** ReadyData */
+        ReadyData: {
+            /**
+             * Status
+             * @default ready
+             * @constant
+             */
+            status: "ready";
+            /**
+             * Database
+             * @default ok
+             * @constant
+             */
+            database: "ok";
+        };
+        /** ReadyResponse */
+        ReadyResponse: {
+            data: components["schemas"]["ReadyData"];
+            meta: components["schemas"]["HealthMeta"];
+        };
+        /** ResultData */
+        ResultData: {
+            /**
+             * Race Id
+             * @example 48201
+             */
+            race_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "confirmed" | "cancelled";
+            /**
+             * Winning Technique
+             * @example 逃げ
+             */
+            winning_technique?: string | null;
+            /** Confirmed At Utc */
+            confirmed_at_utc?: string | null;
+            /** Entries */
+            entries?: components["schemas"]["EntryResult"][];
+            /** Payouts */
+            payouts?: components["schemas"]["PayoutItem"][];
+            /** Refund Entries */
+            refund_entries?: number[];
+        };
+        /** ResultMeta */
+        ResultMeta: {
+            /** Checked At Utc */
+            checked_at_utc: string;
+        };
+        /** ResultResponse */
+        ResultResponse: {
+            data: components["schemas"]["ResultData"];
+            meta: components["schemas"]["ResultMeta"];
+        };
+        /** Stadium */
+        Stadium: {
+            /**
+             * Stadium Number
+             * @example 24
+             */
+            stadium_number: number;
+            /**
+             * Stadium Name
+             * @example 大村
+             */
+            stadium_name: string;
+        };
+        /** StadiumListResponse */
+        StadiumListResponse: {
+            /** Data */
+            data: components["schemas"]["Stadium"][];
+            meta: components["schemas"]["CountMeta"];
+        };
+        /** Totals */
+        Totals: {
+            /**
+             * Strategy
+             * @enum {string}
+             */
+            strategy: "4-B" | "at_least_two" | "all_three";
+            /**
+             * Skipped
+             * @default 0
+             */
+            skipped: number;
+            /**
+             * Bets
+             * @default 0
+             */
+            bets: number;
+            /**
+             * Pending
+             * @default 0
+             */
+            pending: number;
+            /**
+             * Hits
+             * @default 0
+             */
+            hits: number;
+            /**
+             * Refunds
+             * @default 0
+             */
+            refunds: number;
+            /**
+             * Stake Yen
+             * @default 0
+             */
+            stake_yen: number;
+            /**
+             * Settled Stake Yen
+             * @default 0
+             */
+            settled_stake_yen: number;
+            /**
+             * Returned Yen
+             * @default 0
+             */
+            returned_yen: number;
+            /**
+             * Net Yen
+             * @default 0
+             */
+            net_yen: number;
+            /** Roi Pct */
+            roi_pct?: number | null;
+        };
+        /** TrifectaItem */
+        TrifectaItem: {
+            /**
+             * Combination
+             * @example [
+             *       1,
+             *       3,
+             *       2
+             *     ]
+             */
+            combination: [
+                number,
+                number,
+                number
+            ];
+            /**
+             * Probability
+             * @example 0.084
+             */
+            probability: number;
+        };
+        /** TrifectaListMeta */
+        TrifectaListMeta: {
+            /** As Of */
+            as_of: string;
+            /**
+             * Total
+             * @example 120
+             */
+            total: number;
+            /**
+             * Limit
+             * @example 120
+             */
+            limit: number;
+        };
+        /** TrifectaOddsItem */
+        TrifectaOddsItem: {
+            /**
+             * Combination
+             * @example [
+             *       1,
+             *       3,
+             *       2
+             *     ]
+             */
+            combination: [
+                number,
+                number,
+                number
+            ];
+            /**
+             * Odds
+             * @example 11.4
+             */
+            odds?: number | null;
+        };
+    };
     responses: never;
     parameters: never;
     requestBodies: never;
@@ -354,4 +997,777 @@ export interface components {
     pathItems: never;
 }
 export type $defs = Record<string, never>;
-export type operations = Record<string, never>;
+export interface operations {
+    get_health_api_v1_health_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    get_ready_api_v1_ready_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadyResponse"];
+                };
+            };
+            /** @description データベース接続障害 (database_unavailable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_stadiums_api_v1_stadiums_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StadiumListResponse"];
+                };
+            };
+            /** @description 未認証 (unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 権限不足 (forbidden) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_races_api_v1_races_get: {
+        parameters: {
+            query: {
+                /** @description 日本時間の開催日 (YYYY-MM-DD) */
+                date: string;
+                /** @description 場番号 (1〜24) */
+                stadium_number?: number | null;
+                /** @description 参照時刻 (タイムゾーン付きISO 8601)。省略時はリクエスト開始時刻。 */
+                as_of?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RaceListResponse"];
+                };
+            };
+            /** @description 不正なパラメータ (invalid_parameter) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未認証 (unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 権限不足 (forbidden) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description データベース接続障害 (database_unavailable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_race_detail_api_v1_races__race_id__get: {
+        parameters: {
+            query?: {
+                /** @description 参照時刻 (タイムゾーン付きISO 8601)。省略時はリクエスト開始時刻。 */
+                as_of?: string | null;
+            };
+            header?: never;
+            path: {
+                race_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RaceDetailResponse"];
+                };
+            };
+            /** @description 不正なパラメータ (invalid_parameter) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未認証 (unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 権限不足 (forbidden) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 対象が存在しない (not_found) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description データベース接続障害 (database_unavailable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_race_prediction_summary_api_v1_races__race_id__predictions_get: {
+        parameters: {
+            query?: {
+                /** @description 参照時刻 (タイムゾーン付きISO 8601)。省略時はリクエスト開始時刻。 */
+                as_of?: string | null;
+            };
+            header?: never;
+            path: {
+                race_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PredictionSummaryResponse"];
+                };
+            };
+            /** @description 不正なパラメータ (invalid_parameter) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未認証 (unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 権限不足 (forbidden) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 対象が存在しない (not_found) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description データベース接続障害 (database_unavailable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_prediction_detail_api_v1_predictions__prediction_id__get: {
+        parameters: {
+            query?: {
+                /** @description 取得する3連単の組数 (1〜120) */
+                limit?: number;
+                /** @description 参照時刻 (タイムゾーン付きISO 8601)。省略時はリクエスト開始時刻。 */
+                as_of?: string | null;
+            };
+            header?: never;
+            path: {
+                prediction_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PredictionDetailResponse"];
+                };
+            };
+            /** @description 不正なパラメータ (invalid_parameter) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未認証 (unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 権限不足 (forbidden) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 対象が存在しない (not_found) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description データベース接続障害 (database_unavailable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_prediction_analysis_api_v1_predictions__prediction_id__analysis_get: {
+        parameters: {
+            query?: {
+                /** @description 参照時刻 (タイムゾーン付きISO 8601)。省略時はリクエスト開始時刻。 */
+                as_of?: string | null;
+            };
+            header?: never;
+            path: {
+                prediction_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalysisResponse"];
+                };
+            };
+            /** @description 不正なパラメータ (invalid_parameter) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未認証 (unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 権限不足 (forbidden) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 対象が存在しない (not_found) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description データベース接続障害 (database_unavailable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_prediction_evidence_api_v1_predictions__prediction_id__evidence_get: {
+        parameters: {
+            query?: {
+                /** @description 参照時刻 (タイムゾーン付きISO 8601)。省略時はリクエスト開始時刻。 */
+                as_of?: string | null;
+            };
+            header?: never;
+            path: {
+                prediction_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceListResponse"];
+                };
+            };
+            /** @description 不正なパラメータ (invalid_parameter) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未認証 (unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 権限不足 (forbidden) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 対象が存在しない (not_found) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description データベース接続障害 (database_unavailable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_race_odds_api_v1_races__race_id__odds_get: {
+        parameters: {
+            query?: {
+                /** @description 参照時刻 (タイムゾーン付きISO 8601)。省略時はリクエスト開始時刻。 */
+                as_of?: string | null;
+            };
+            header?: never;
+            path: {
+                race_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OddsResponse"];
+                };
+            };
+            /** @description 不正なパラメータ (invalid_parameter) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未認証 (unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 権限不足 (forbidden) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 対象が存在しない (not_found) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description データベース接続障害 (database_unavailable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    paper_predictions_api_v1_races__race_id__paper_predictions_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                /** @description 参照時刻 (タイムゾーン付きISO 8601)。省略時はリクエスト開始時刻。 */
+                as_of?: string | null;
+            };
+            header?: never;
+            path: {
+                race_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComparisonResponse"];
+                };
+            };
+            /** @description 不正なパラメータ (invalid_parameter) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未認証 (unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 権限不足 (forbidden) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 対象が存在しない (not_found) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description データベース接続障害 (database_unavailable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    paper_history_api_v1_paper_history_get: {
+        parameters: {
+            query: {
+                start_date: string;
+                end_date: string;
+                strategy?: ("4-B" | "at_least_two" | "all_three") | null;
+                /** @description 参照時刻 (タイムゾーン付きISO 8601)。省略時はリクエスト開始時刻。 */
+                as_of?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryResponse"];
+                };
+            };
+            /** @description 不正なパラメータ (invalid_parameter) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未認証 (unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 権限不足 (forbidden) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 対象が存在しない (not_found) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description データベース接続障害 (database_unavailable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_race_result_api_v1_races__race_id__result_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                race_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultResponse"];
+                };
+            };
+            /** @description 未認証 (unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 権限不足 (forbidden) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 対象が存在しない (not_found) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description データベース接続障害 (database_unavailable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+}

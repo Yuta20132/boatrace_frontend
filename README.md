@@ -2,7 +2,7 @@
 
 大村の当日レースを選び、締切前の出走表・展示・予測確率・解説を確認するための React SPA です。設計は [docs/boatrace_frontend_design.md](docs/boatrace_frontend_design.md) を参照してください。
 
-最初は FastAPI を起動せず、MSW の固定 JSON で画面を動かします。
+通信先は同一オリジンの `/api/v1` です。開発時は `VITE_USE_MOCKS=true` で MSW を使い、実APIではモックを無効にします。
 
 ## 必要環境
 
@@ -77,4 +77,4 @@ VITE_USE_MOCKS=false npm run dev
 
 開発プロキシは `/api` を `API_PROXY_TARGET`（既定 `http://127.0.0.1:8000`）へ転送します。設定例は `.env.example` にあります。`VITE_` 変数には公開可能な値だけを入れてください。
 
-現在の `openapi/openapi.json` は、API 設計書がこのリポジトリに無いため、フロント設計書のパス一覧から作った仮置きです。実定義が来たら差し替えてください。
+`openapi/openapi.json` は FastAPI の `docs/openapi.json` と同期します。予測が未公開のときは一覧と詳細が `pending` を返し、仮想購入は空配列です。空や待ちはエラーではなく、予測待ちまたは公開済みなしとして表示します。ミニPCではビルドした `dist` を配信し、`/api/` だけを FastAPI へ転送します。

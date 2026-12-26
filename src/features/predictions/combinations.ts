@@ -9,7 +9,10 @@ export type RankedCombination = CombinationProbability & {
   rank: number;
 };
 
-export type TrifectaRow = RankedCombination & {
+export type TrifectaRow = {
+  combination: number[];
+  probability: number | null;
+  rank: number | null;
   odds: number | null;
 };
 
@@ -63,7 +66,8 @@ export function sortTrifectaRows(
       const leftMissing = left.odds === null;
       const rightMissing = right.odds === null;
       if (leftMissing && rightMissing) {
-        return left.rank - right.rank;
+        return (left.rank ?? Number.MAX_SAFE_INTEGER) -
+          (right.rank ?? Number.MAX_SAFE_INTEGER);
       }
       if (leftMissing) {
         return 1;
@@ -76,13 +80,25 @@ export function sortTrifectaRows(
           ? (right.odds ?? 0) - (left.odds ?? 0)
           : (left.odds ?? 0) - (right.odds ?? 0);
       }
-      return left.rank - right.rank;
+      return (left.rank ?? Number.MAX_SAFE_INTEGER) -
+        (right.rank ?? Number.MAX_SAFE_INTEGER);
     }
 
+    const leftMissing = left.probability === null;
+    const rightMissing = right.probability === null;
+    if (leftMissing && rightMissing) {
+      return compareBoatDictionary(left.combination, right.combination);
+    }
+    if (leftMissing) {
+      return 1;
+    }
+    if (rightMissing) {
+      return -1;
+    }
     if (left.probability !== right.probability) {
       return direction === 'desc'
-        ? right.probability - left.probability
-        : left.probability - right.probability;
+        ? (right.probability ?? 0) - (left.probability ?? 0)
+        : (left.probability ?? 0) - (right.probability ?? 0);
     }
     return compareBoatDictionary(left.combination, right.combination);
   });

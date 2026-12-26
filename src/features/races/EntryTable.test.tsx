@@ -23,7 +23,6 @@ const entries: RaceEntry[] = [
     exhibition_st: 0.12,
     exhibition_course: 1,
     exhibition_time_sec: 6.72,
-    withdrawn_provisional: false,
   },
   {
     entry_number: 2,
@@ -33,7 +32,6 @@ const entries: RaceEntry[] = [
     exhibition_st: -0.02,
     exhibition_course: 2,
     exhibition_time_sec: 6.8,
-    withdrawn_provisional: false,
   },
   {
     entry_number: 3,
@@ -43,7 +41,6 @@ const entries: RaceEntry[] = [
     exhibition_st: 0,
     exhibition_course: 3,
     exhibition_time_sec: 6.72,
-    withdrawn_provisional: false,
   },
   {
     entry_number: 4,
@@ -53,7 +50,6 @@ const entries: RaceEntry[] = [
     exhibition_st: null,
     exhibition_course: null,
     exhibition_time_sec: 6.75,
-    withdrawn_provisional: true,
   },
   {
     entry_number: 5,
@@ -63,7 +59,6 @@ const entries: RaceEntry[] = [
     exhibition_st: null,
     exhibition_course: null,
     exhibition_time_sec: null,
-    withdrawn_provisional: false,
   },
   {
     entry_number: 6,
@@ -73,7 +68,6 @@ const entries: RaceEntry[] = [
     exhibition_st: 0.11,
     exhibition_course: 6,
     exhibition_time_sec: 6.79,
-    withdrawn_provisional: false,
   },
 ];
 
@@ -82,6 +76,12 @@ describe('EntryTable', () => {
     renderEntryTable(
       <EntryTable
         entries={entries}
+        conditions={{
+          is_cancelled: false,
+          has_stabilizer: false,
+          is_fixed_entry: false,
+          withdrawn_entries: [4],
+        }}
         firstPlaceProbabilities={[0.52, 0.15, 0.18, 0.08, 0.04, 0.03]}
       />,
     );
@@ -111,6 +111,12 @@ describe('EntryTable', () => {
     renderEntryTable(
       <EntryTable
         entries={entries.filter((entry) => entry.entry_number !== 5)}
+        conditions={{
+          is_cancelled: false,
+          has_stabilizer: false,
+          is_fixed_entry: false,
+          withdrawn_entries: [4],
+        }}
         firstPlaceProbabilities={[0.52, 0.15, 0.18, 0.08, 0.04, 0.03]}
       />,
     );
@@ -126,7 +132,7 @@ describe('EntryTable', () => {
       entry.entry_number === 5
         ? { ...entry, exhibition_time_sec: 6.81, exhibition_st: 0.14 }
         : entry.entry_number === 4
-          ? { ...entry, withdrawn_provisional: false }
+          ? { ...entry, exhibition_time_sec: 6.75 }
           : entry,
     );
 

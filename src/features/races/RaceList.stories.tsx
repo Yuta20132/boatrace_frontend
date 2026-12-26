@@ -9,29 +9,29 @@ const pastClose = new Date(Date.now() - 60 * 60 * 1000).toISOString();
 const races: RaceSummary[] = [
   {
     race_id: '48199',
+    race_date: '2026-12-19',
     stadium_number: 24,
-    stadium_name: '大村',
     race_number: 10,
-    closing_at_utc: pastClose,
-    race_status: '販売中',
+    closed_at_utc: pastClose,
+    race_status: 'closed',
     prediction_status: 'ready',
   },
   {
     race_id: '48201',
+    race_date: '2026-12-19',
     stadium_number: 24,
-    stadium_name: '大村',
     race_number: 12,
-    closing_at_utc: futureClose,
-    race_status: '販売中',
+    closed_at_utc: futureClose,
+    race_status: 'open',
     prediction_status: 'pending',
   },
   {
     race_id: '99001',
-    stadium_number: 99,
-    stadium_name: '仮置き場',
+    race_date: '2026-12-19',
+    stadium_number: 23,
     race_number: 1,
-    closing_at_utc: futureClose,
-    race_status: '販売中',
+    closed_at_utc: futureClose,
+    race_status: 'open',
     prediction_status: 'unavailable',
   },
 ];
@@ -55,6 +55,10 @@ type Story = StoryObj<typeof meta>;
 export const Ready: Story = {
   args: {
     races,
+    stadiums: [
+      { stadium_number: 24, stadium_name: '大村' },
+      { stadium_number: 23, stadium_name: '唐津' },
+    ],
     listDate: '2026-12-19',
     listStadium: 'all',
   },
@@ -63,6 +67,7 @@ export const Ready: Story = {
 export const EmptyDay: Story = {
   args: {
     races: [],
+    stadiums: [{ stadium_number: 24, stadium_name: '大村' }],
     listDate: '2026-12-18',
     listStadium: '24',
   },
@@ -70,7 +75,11 @@ export const EmptyDay: Story = {
 
 export const AfterDeadline: Story = {
   args: {
-    races: races.map((race) => ({ ...race, closing_at_utc: pastClose })),
+    races: races.map((race) => ({ ...race, closed_at_utc: pastClose })),
+    stadiums: [
+      { stadium_number: 24, stadium_name: '大村' },
+      { stadium_number: 23, stadium_name: '唐津' },
+    ],
     listDate: '2026-12-19',
     listStadium: '24',
   },

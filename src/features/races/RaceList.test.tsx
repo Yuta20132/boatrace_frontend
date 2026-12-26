@@ -8,7 +8,12 @@ describe('RaceList', () => {
   it('shows the empty-day message when the successful list is empty', () => {
     renderWithMantine(
       <MemoryRouter>
-        <RaceList races={[]} listDate="2026-12-19" listStadium="24" />
+        <RaceList
+          races={[]}
+          stadiums={[{ stadium_number: 24, stadium_name: '大村' }]}
+          listDate="2026-12-19"
+          listStadium="24"
+        />
       </MemoryRouter>,
     );
 
@@ -21,14 +26,15 @@ describe('RaceList', () => {
         <RaceList
           listDate="2026-12-19"
           listStadium="24"
+          stadiums={[{ stadium_number: 24, stadium_name: '大村' }]}
           races={[
             {
               race_id: '48199',
+              race_date: '2026-12-19',
               stadium_number: 24,
-              stadium_name: '大村',
               race_number: 10,
-              closing_at_utc: '2020-01-01T00:00:00Z',
-              race_status: '販売中',
+              closed_at_utc: '2020-01-01T00:00:00Z',
+              race_status: 'closed',
               prediction_status: 'ready',
             },
           ]}
@@ -38,5 +44,6 @@ describe('RaceList', () => {
 
     expect(screen.getByText('結果待ち')).toBeVisible();
     expect(screen.getByText('公開済み')).toBeVisible();
+    expect(screen.getByText('大村')).toBeVisible();
   });
 });

@@ -64,7 +64,7 @@ export function useRaceLiveUpdates({
 
   useEffect(() => {
     const nextId = statusQuery.data?.data.prediction_id ?? null;
-    const nextStatus = statusQuery.data?.data.prediction_status ?? null;
+    const nextStatus = statusQuery.data?.data.status ?? null;
     if (!nextStatus) {
       return;
     }

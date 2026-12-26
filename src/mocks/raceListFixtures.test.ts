@@ -19,7 +19,7 @@ describe('mockRacesForDate', () => {
 
     expect(races.map((race) => race.race_number)).toEqual([10, 12]);
     expect(races[1]?.race_id).toBe('48201');
-    expect(races[1]?.stadium_name).toBe('大村');
+    expect(races[1]?.stadium_number).toBe(24);
   });
 
   it('returns a different Omura list on the next meeting date', () => {
@@ -48,9 +48,9 @@ describe('mockRacesForDate', () => {
     ).toEqual([]);
     expect(
       mockRacesForDate(MOCK_DESIGN_MEETING_DATE, null, 'ready', now).map(
-        (race) => `${race.stadium_name}${race.race_number}`,
+        (race) => `${race.stadium_number}-${race.race_number}`,
       ),
-    ).toEqual(['大村10', '大村12', '仮置き場1']);
+    ).toEqual(['24-10', '24-12', '99-1']);
     expect(
       mockRacesForDate(MOCK_DESIGN_MEETING_DATE, '99', 'ready', now),
     ).toHaveLength(1);

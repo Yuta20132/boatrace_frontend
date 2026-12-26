@@ -1,14 +1,18 @@
 import { apiGet } from '../../api/client';
+import type { PredictionDetail, PredictionSummary } from '../../api/types';
 
-export type Prediction = {
-  race_id: string;
-  prediction_id: string;
-  run_id: string;
-  prediction_at_utc: string;
-  published_at_utc: string;
-  first_place_probabilities: number[];
-  trifectas: { combination: number[]; probability: number }[];
-};
+export type { PredictionDetail as Prediction, PredictionSummary };
+
+export function fetchPredictionStatus(
+  raceId: string,
+  asOf: string | null,
+  signal?: AbortSignal,
+) {
+  return apiGet<PredictionSummary>(`/races/${raceId}/predictions`, {
+    signal,
+    searchParams: { as_of: asOf },
+  });
+}
 
 export function fetchPrediction(
   predictionId: string,
@@ -16,7 +20,7 @@ export function fetchPrediction(
   asOf: string | null,
   signal?: AbortSignal,
 ) {
-  return apiGet<Prediction>(`/predictions/${predictionId}`, {
+  return apiGet<PredictionDetail>(`/predictions/${predictionId}`, {
     signal,
     searchParams: { limit, as_of: asOf },
   });

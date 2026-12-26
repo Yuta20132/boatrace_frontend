@@ -11,7 +11,7 @@ import { raceDetailForScenario } from './raceFixtures';
 describe('as_of mock views', () => {
   it('keeps latest ready commentary when as_of is omitted', () => {
     const detail = applyAsOfToDetail(raceDetailForScenario('ready'), null);
-    expect(detail.prediction_status).toBe('ready');
+    expect(detail.race.prediction_status).toBe('ready');
     expect(detail.analysis?.payload?.summary).toBe('1号艇の1着確率が高い。');
   });
 
@@ -20,8 +20,8 @@ describe('as_of mock views', () => {
       raceDetailForScenario('historical'),
       DESIGN_COMMENTARY_HIDDEN_AS_OF_UTC,
     );
-    expect(detail.prediction_status).toBe('ready');
-    expect(detail.prediction_id).toBe('pred_001');
+    expect(detail.race.prediction_status).toBe('ready');
+    expect(detail.prediction?.prediction_id).toBe('pred_001');
     expect(detail.analysis?.status).toBe('running');
     expect(detail.analysis?.payload).toBeNull();
   });
@@ -37,8 +37,8 @@ describe('as_of mock views', () => {
       raceDetailForScenario('historical'),
       DESIGN_PREDICTION_AT_UTC,
     );
-    expect(beforePrediction.prediction_status).toBe('pending');
-    expect(beforePrediction.prediction_id).toBeNull();
+    expect(beforePrediction.race.prediction_status).toBe('pending');
+    expect(beforePrediction.prediction).toBeNull();
     expect(beforePrediction.analysis).toBeNull();
   });
 

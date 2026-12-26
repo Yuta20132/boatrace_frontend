@@ -153,7 +153,7 @@ export function TrifectaTable({
                 const key = combinationKey(row.combination);
                 return (
                   <Table.Tr key={key} data-combination={key} tabIndex={0}>
-                    <Table.Td>{row.rank}</Table.Td>
+                    <Table.Td>{row.rank ?? '—'}</Table.Td>
                     <Table.Td>
                       <CombinationDisplay combination={row.combination} />
                     </Table.Td>

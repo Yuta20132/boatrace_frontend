@@ -10,7 +10,6 @@ import {
 function entry(
   entryNumber: number,
   exhibitionTime: number | null,
-  withdrawn?: boolean | null,
 ): RaceEntry {
   return {
     entry_number: entryNumber,
@@ -20,7 +19,6 @@ function entry(
     exhibition_st: exhibitionTime === null ? null : 0.12,
     exhibition_course: exhibitionTime === null ? null : entryNumber,
     exhibition_time_sec: exhibitionTime,
-    withdrawn_provisional: withdrawn,
   };
 }
 
@@ -39,11 +37,10 @@ describe('entryDisplay', () => {
 
   it('does not compact probabilities when a withdrawn row is hidden', () => {
     const probabilities = [0.52, 0.15, 0.18, 0.08, 0.04, 0.03];
-    const entries = [1, 2, 3, 4, 5, 6].map((number) =>
-      entry(number, 6.7, number === 2),
-    );
+    const entries = [1, 2, 3, 4, 5, 6].map((number) => entry(number, 6.7));
+    const withdrawn = new Set([2]);
     const visible = rowsForSixBoats(entries).filter(
-      (row) => row.entry?.withdrawn_provisional !== true,
+      (row) => !withdrawn.has(row.entry_number),
     );
 
     expect(visible.map((row) => row.entry_number)).toEqual([1, 3, 4, 5, 6]);
@@ -74,17 +71,23 @@ describe('entryDisplay', () => {
     expect(fastestExhibitionBoats(missing).size).toBe(0);
   });
 
-  it('treats a missing withdrawn flag as unfetched', () => {
-    expect(withdrawnCondition([entry(1, 6.7)])).toBeNull();
+  it('treats a missing withdrawn list as unfetched', () => {
+    expect(withdrawnCondition(null)).toBeNull();
     expect(
-      withdrawnCondition(
-        [1, 2, 3, 4, 5, 6].map((number) => entry(number, 6.7, false)),
-      ),
+      withdrawnCondition({
+        is_cancelled: false,
+        has_stabilizer: false,
+        is_fixed_entry: false,
+        withdrawn_entries: [],
+      }),
     ).toBe(false);
     expect(
-      withdrawnCondition(
-        [1, 2, 3, 4, 5, 6].map((number) => entry(number, 6.7, number === 4)),
-      ),
+      withdrawnCondition({
+        is_cancelled: false,
+        has_stabilizer: false,
+        is_fixed_entry: false,
+        withdrawn_entries: [4],
+      }),
     ).toBe(true);
   });
 });
