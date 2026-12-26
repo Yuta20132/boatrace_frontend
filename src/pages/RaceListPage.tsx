@@ -48,12 +48,34 @@ function stadiumLabel(
 export function RaceListPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const date = searchParams.get('date') ?? todayInJapan();
-  const stadium = parseStadium(searchParams.get('stadium'));
-  const stadiumQuery = stadiumParam(stadium);
+  const requestedStadium = parseStadium(searchParams.get('stadium'));
   const scenario = searchParams.get('scenario');
 
+  const stadiumsQuery = useQuery({
+    queryKey: ['stadiums'],
+    queryFn: ({ signal }) => fetchStadiums(signal),
+  });
+
+  const racesQuery = useQuery({
+    queryKey: [...keys.races(date, null), scenario],
+    queryFn: ({ signal }) => fetchRaces(date, null, signal),
+  });
+
+  const races = racesQuery.data?.data;
+  const activeNumbers = new Set(races?.map((race) => race.stadium_number));
+  const activeStadiums = (stadiumsQuery.data?.data ?? []).filter((item) =>
+    activeNumbers.has(item.stadium_number),
+  );
+  const stadium = races && requestedStadium !== null && !activeNumbers.has(requestedStadium)
+    ? null
+    : requestedStadium;
+  const stadiumQuery = stadiumParam(stadium);
+  const visibleRaces = stadium === null
+    ? races
+    : races?.filter((race) => race.stadium_number === stadium);
+
   useEffect(() => {
-    if (searchParams.get('date') && searchParams.get('stadium')) {
+    if (searchParams.get('date') && searchParams.get('stadium') === stadiumQuery) {
       return;
     }
     const params = new URLSearchParams(searchParams);
@@ -65,16 +87,6 @@ export function RaceListPage() {
   useEffect(() => {
     rememberListContext({ date, stadium: stadiumQuery });
   }, [date, stadiumQuery]);
-
-  const stadiumsQuery = useQuery({
-    queryKey: ['stadiums'],
-    queryFn: ({ signal }) => fetchStadiums(signal),
-  });
-
-  const racesQuery = useQuery({
-    queryKey: [...keys.races(date, stadium), scenario],
-    queryFn: ({ signal }) => fetchRaces(date, stadium, signal),
-  });
 
   useEffect(() => {
     if (!racesQuery.data) {
@@ -127,7 +139,7 @@ export function RaceListPage() {
             date={date}
             stadium={stadium}
             stadiumName={stadiumLabel(stadium, stadiumsQuery.data?.data ?? [])}
-            stadiums={stadiumsQuery.data?.data ?? []}
+            stadiums={activeStadiums}
             updatedAtUtc={updatedAtUtc}
             onDateChange={(nextDate) => updateParams({ date: nextDate })}
             onStadiumChange={(nextStadium) => updateParams({ stadium: nextStadium })}
@@ -148,9 +160,9 @@ export function RaceListPage() {
               onRetry={() => void racesQuery.refetch()}
             />
           ) : null}
-          {racesQuery.data ? (
+          {visibleRaces ? (
             <RaceList
-              races={racesQuery.data.data}
+              races={visibleRaces}
               stadiums={stadiumsQuery.data?.data ?? []}
               listDate={date}
               listStadium={stadiumQuery}
