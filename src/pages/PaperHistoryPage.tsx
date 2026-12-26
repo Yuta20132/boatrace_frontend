@@ -1,3 +1,4 @@
+import { SiteHeader } from '../components/SiteHeader';
 import {
   Alert,
   Container,
@@ -80,9 +81,10 @@ export function PaperHistoryPage() {
   const history = historyQuery.data ?? null;
 
   return (
-    <Container py="md">
+    <>
+    <SiteHeader backTo={backTo} />
+    <Container component="main" className="secondary" size="xl" py="md">
       <Stack>
-        <Link to={backTo}>開催一覧へ戻る</Link>
         <Title order={1}>仮想購入履歴</Title>
         <Group align="end" wrap="wrap">
           <TextInput
@@ -117,71 +119,75 @@ export function PaperHistoryPage() {
         ) : null}
         {history ? (
           <>
-            <Table aria-label="戦略別の精算">
-              <Table.Thead>
-                <Table.Tr>
-                  <Table.Th>戦略</Table.Th>
-                  <Table.Th>購入</Table.Th>
-                  <Table.Th>見送り</Table.Th>
-                  <Table.Th>未精算</Table.Th>
-                  <Table.Th>的中</Table.Th>
-                  <Table.Th>収支</Table.Th>
-                  <Table.Th>回収率</Table.Th>
-                </Table.Tr>
-              </Table.Thead>
-              <Table.Tbody>
-                {history.totals.map((total) => (
-                  <Table.Tr key={total.strategy}>
-                    <Table.Td>{paperStrategyLabel(total.strategy)}</Table.Td>
-                    <Table.Td>{total.bets}</Table.Td>
-                    <Table.Td>{total.skipped}</Table.Td>
-                    <Table.Td>{total.pending}</Table.Td>
-                    <Table.Td>{total.hits}</Table.Td>
-                    <Table.Td>{total.net_yen}円</Table.Td>
-                    <Table.Td>
-                      {total.roi_pct === null ? '—' : `${total.roi_pct}%`}
-                    </Table.Td>
+            <Table.ScrollContainer minWidth={660} type="native">
+              <Table aria-label="戦略別の精算">
+                <Table.Thead>
+                  <Table.Tr>
+                    <Table.Th>戦略</Table.Th>
+                    <Table.Th>購入</Table.Th>
+                    <Table.Th>見送り</Table.Th>
+                    <Table.Th>未精算</Table.Th>
+                    <Table.Th>的中</Table.Th>
+                    <Table.Th>収支</Table.Th>
+                    <Table.Th>回収率</Table.Th>
                   </Table.Tr>
-                ))}
-              </Table.Tbody>
-            </Table>
+                </Table.Thead>
+                <Table.Tbody>
+                  {history.totals.map((total) => (
+                    <Table.Tr key={total.strategy}>
+                      <Table.Td>{paperStrategyLabel(total.strategy)}</Table.Td>
+                      <Table.Td>{total.bets}</Table.Td>
+                      <Table.Td>{total.skipped}</Table.Td>
+                      <Table.Td>{total.pending}</Table.Td>
+                      <Table.Td>{total.hits}</Table.Td>
+                      <Table.Td>{total.net_yen}円</Table.Td>
+                      <Table.Td>
+                        {total.roi_pct === null ? '—' : `${total.roi_pct}%`}
+                      </Table.Td>
+                    </Table.Tr>
+                  ))}
+                </Table.Tbody>
+              </Table>
+            </Table.ScrollContainer>
             {history.data.length === 0 ? (
               <Alert aria-label="仮想購入履歴">
                 この期間の公開済み仮想購入はありません。
               </Alert>
             ) : (
-              <Table aria-label="仮想購入履歴">
-                <Table.Thead>
-                  <Table.Tr>
-                    <Table.Th>開催日</Table.Th>
-                    <Table.Th>R</Table.Th>
-                    <Table.Th>版</Table.Th>
-                    <Table.Th>戦略</Table.Th>
-                    <Table.Th>判定</Table.Th>
-                    <Table.Th>組番</Table.Th>
-                    <Table.Th>結果</Table.Th>
-                  </Table.Tr>
-                </Table.Thead>
-                <Table.Tbody>
-                  {history.data.map((entry) => (
-                    <Table.Tr
-                      key={`${entry.prediction_id}-${entry.strategy}`}
-                    >
-                      <Table.Td>{entry.race_date}</Table.Td>
-                      <Table.Td>
-                        <Link to={`/races/${entry.race_id}?tab=paper`}>
-                          {entry.race_number}R
-                        </Link>
-                      </Table.Td>
-                      <Table.Td>{paperFamilyLabel(entry.family)}</Table.Td>
-                      <Table.Td>{paperStrategyLabel(entry.strategy)}</Table.Td>
-                      <Table.Td>{paperActionLabel(entry.action)}</Table.Td>
-                      <Table.Td>{entry.ticket ?? '—'}</Table.Td>
-                      <Table.Td>{paperOutcomeLabel(entry.outcome)}</Table.Td>
+              <Table.ScrollContainer minWidth={660} type="native">
+                <Table aria-label="仮想購入履歴">
+                  <Table.Thead>
+                    <Table.Tr>
+                      <Table.Th>開催日</Table.Th>
+                      <Table.Th>R</Table.Th>
+                      <Table.Th>版</Table.Th>
+                      <Table.Th>戦略</Table.Th>
+                      <Table.Th>判定</Table.Th>
+                      <Table.Th>組番</Table.Th>
+                      <Table.Th>結果</Table.Th>
                     </Table.Tr>
-                  ))}
-                </Table.Tbody>
-              </Table>
+                  </Table.Thead>
+                  <Table.Tbody>
+                    {history.data.map((entry) => (
+                      <Table.Tr
+                        key={`${entry.prediction_id}-${entry.strategy}`}
+                      >
+                        <Table.Td>{entry.race_date}</Table.Td>
+                        <Table.Td>
+                          <Link to={`/races/${entry.race_id}?tab=paper`}>
+                            {entry.race_number}R
+                          </Link>
+                        </Table.Td>
+                        <Table.Td>{paperFamilyLabel(entry.family)}</Table.Td>
+                        <Table.Td>{paperStrategyLabel(entry.strategy)}</Table.Td>
+                        <Table.Td>{paperActionLabel(entry.action)}</Table.Td>
+                        <Table.Td>{entry.ticket ?? '—'}</Table.Td>
+                        <Table.Td>{paperOutcomeLabel(entry.outcome)}</Table.Td>
+                      </Table.Tr>
+                    ))}
+                  </Table.Tbody>
+                </Table>
+              </Table.ScrollContainer>
             )}
             <Text size="sm" c="dimmed">
               公開済みの live 予測だけを表示します。
@@ -190,5 +196,6 @@ export function PaperHistoryPage() {
         ) : null}
       </Stack>
     </Container>
+    </>
   );
 }

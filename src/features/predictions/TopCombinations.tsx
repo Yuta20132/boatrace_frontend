@@ -21,8 +21,11 @@ export function TopCombinations({
   }
 
   return (
-    <Stack gap="sm">
-      <Title order={3}>上位5組</Title>
+    <Stack gap="xs" className={styles.ranking}>
+      <div className={styles.title}>
+        <Title order={3}>上位5組</Title>
+        <Link to={allCombinationsTo}>全120組を見る</Link>
+      </div>
       <Text size="sm">
         各組の確率を表示しています。上位5組の合計を100%にはしていません。
       </Text>
@@ -42,7 +45,6 @@ export function TopCombinations({
           </li>
         ))}
       </ol>
-      <Link to={allCombinationsTo}>全120組を見る</Link>
     </Stack>
   );
 }

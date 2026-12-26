@@ -1,7 +1,8 @@
+import { SiteHeader } from '../components/SiteHeader';
 import { Alert, Button, Container, Group, Skeleton, Stack, Tabs, Text } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import { Link, Navigate, useParams, useSearchParams } from 'react-router';
+import { Navigate, useParams, useSearchParams } from 'react-router';
 import { keys } from '../api/queryKeys';
 import { FetchError } from '../components/FetchError';
 import { StaleUpdateNotice } from '../components/StaleUpdateNotice';
@@ -214,9 +215,10 @@ export function RaceDetailPage() {
     : '';
 
   return (
-    <Container py="md" size="xl" className={styles.page}>
-      <Stack>
-        <Link to={backTo}>開催一覧へ戻る</Link>
+    <>
+    <SiteHeader backTo={backTo} />
+    <Container component="main" py="md" size="xl" className={styles.page}>
+      <Stack gap="sm">
         {!detail && detailQuery.isPending ? (
           <>
             <Skeleton height={88} />
@@ -251,29 +253,16 @@ export function RaceDetailPage() {
                     ? '大村'
                     : stadiumName
                 }
+                raceDate={
+                  import.meta.env.VITE_USE_MOCKS === 'true'
+                    ? searchParams.get('date') ?? race.race_date
+                    : race.race_date
+                }
                 raceNumber={race.race_number}
                 closingAtUtc={race.closed_at_utc}
                 raceStatus={raceStatusLabel(race)}
                 asOf={asOf}
                 updatedAtUtc={lastFetchedAtUtc(detailQuery.dataUpdatedAt)}
-              />
-            </div>
-            <div className={styles.controls}>
-              <AsOfControls
-                asOf={asOf}
-                onSelectAsOf={(nextAsOf) => {
-                  const params = new URLSearchParams(searchParams);
-                  params.set('as_of', nextAsOf);
-                  if (params.get('tab') === 'result') {
-                    params.set('tab', 'overview');
-                  }
-                  setSearchParams(params);
-                }}
-                onReturnToLatest={() => {
-                  const params = new URLSearchParams(searchParams);
-                  params.delete('as_of');
-                  setSearchParams(params);
-                }}
               />
             </div>
             {detailStale ? (
@@ -297,6 +286,27 @@ export function RaceDetailPage() {
             {race.prediction_status === 'unavailable' ? (
               <Alert color="yellow">{unavailablePredictionReason(detail)}</Alert>
             ) : null}
+            <details className={styles.controls} open={Boolean(asOf)}>
+              <summary>参照時刻を変更</summary>
+              <AsOfControls
+                key={asOf ?? raceId}
+                defaultTime={predictionAtUtc ?? race.closed_at_utc}
+                asOf={asOf}
+                onSelectAsOf={(nextAsOf) => {
+                  const params = new URLSearchParams(searchParams);
+                  params.set('as_of', nextAsOf);
+                  if (params.get('tab') === 'result') {
+                    params.set('tab', 'overview');
+                  }
+                  setSearchParams(params);
+                }}
+                onReturnToLatest={() => {
+                  const params = new URLSearchParams(searchParams);
+                  params.delete('as_of');
+                  setSearchParams(params);
+                }}
+              />
+            </details>
             <Tabs
               value={tab}
               onChange={(value) => {
@@ -391,7 +401,7 @@ export function RaceDetailPage() {
                   </div>
                 </div>
               </Tabs.Panel>
-              <Tabs.Panel value="trifectas" pt="md">
+              <Tabs.Panel className={styles.sheet} value="trifectas" pt="md">
                 {showPrediction && predictionQuery.isPending && !predictionQuery.data ? (
                   <Skeleton height={240} />
                 ) : showPrediction && predictionQuery.isError && !predictionQuery.data ? (
@@ -469,7 +479,7 @@ export function RaceDetailPage() {
                   </Stack>
                 )}
               </Tabs.Panel>
-              <Tabs.Panel value="result" pt="md">
+              <Tabs.Panel className={styles.sheet} value="result" pt="md">
                 {resultQuery.isPending && !resultQuery.data ? (
                   <Skeleton height={160} />
                 ) : resultQuery.isError && !resultQuery.data ? (
@@ -501,7 +511,7 @@ export function RaceDetailPage() {
                   </>
                 )}
               </Tabs.Panel>
-              <Tabs.Panel value="paper" pt="md">
+              <Tabs.Panel className={styles.sheet} value="paper" pt="md">
                 {paperQuery.isPending && !paperQuery.data ? (
                   <Skeleton height={160} />
                 ) : paperQuery.isError && !paperQuery.data ? (
@@ -532,5 +542,6 @@ export function RaceDetailPage() {
         ) : null}
       </Stack>
     </Container>
+    </>
   );
 }

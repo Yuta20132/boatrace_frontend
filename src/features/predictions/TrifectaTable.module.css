@@ -1,14 +1,14 @@
-.scroll {
-  max-width: 100%;
+.scroll { max-width: 100%; }
+.scroll table { text-align: center; }
+.scroll :is(td,th) { text-align: center; padding: 8px 4px; }
+@media (min-width: 62em) {
+  .scroll th { position: sticky; top: 0; z-index: 1; }
+  .scroll tr { scroll-margin-top: 56px; }
 }
-
-.combination {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  white-space: nowrap;
-}
-
+.scroll tr:focus-visible { outline: 2px solid #1662cc; outline-offset: -2px; }
+.scroll td:nth-child(3) { font-weight: 700; color: #1359cc; }
+.scroll td:last-child { font-weight: 700; }
+.combination { white-space: nowrap; }
 .sortButton {
   background: none;
   border: 0;
@@ -16,12 +16,16 @@
   font: inherit;
   font-weight: 700;
   cursor: pointer;
-  color: inherit;
+  color: #124fae;
+  min-height: 34px;
 }
-
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  align-items: end;
+.sortButton::after { content: ' ↕'; }
+[aria-sort="descending"] .sortButton::after { content: ' ↓'; }
+[aria-sort="ascending"] .sortButton::after { content: ' ↑'; }
+.filters { display: grid; grid-template-columns: minmax(0, 14rem) 7rem; gap: 12px; }
+@media (max-width: 36em) {
+  .scroll :is(td,th) { padding-inline: 1px; font-size: 12px; }
+  .scroll th:first-child { width: 3em; }
+  .scroll th:last-child { max-width: 6em; }
+  .combination :global(.mantine-Badge-root) { font-size: 12px !important; }
 }

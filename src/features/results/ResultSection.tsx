@@ -57,8 +57,8 @@ export function ResultSection({
     <Stack aria-label="確定結果の内容">
       <Title order={3}>確定結果</Title>
       <Text>決まり手 {formatMissing(result.winning_technique)}</Text>
-      <Table.ScrollContainer minWidth={640} type="native">
-        <Table aria-label="着順">
+      <Table.ScrollContainer minWidth={520} type="native">
+        <Table striped highlightOnHover aria-label="着順">
           <Table.Thead>
             <Table.Tr>
               <Table.Th>着順</Table.Th>
