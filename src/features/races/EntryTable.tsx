@@ -1,5 +1,5 @@
 import { Table, Text } from '@mantine/core';
-import { Link, useSearchParams } from 'react-router';
+import { RacerName } from '../racers/RacerName';
 import { BoatBadge } from '../../components/BoatBadge';
 import {
   formatAverageStartTiming,
@@ -17,15 +17,6 @@ import {
 } from './entryDisplay';
 import styles from './EntryTable.module.css';
 
-function racerPageTo(racerNumber: string, scenario: string | null): string {
-  const params = new URLSearchParams();
-  if (scenario) {
-    params.set('scenario', scenario);
-  }
-  const query = params.toString();
-  return query ? `/racers/${racerNumber}?${query}` : `/racers/${racerNumber}`;
-}
-
 type EntryTableProps = {
   entries: RaceEntry[];
   conditions?: RaceConditions | null;
@@ -39,8 +30,6 @@ export function EntryTable({
 }: EntryTableProps) {
   const rows = rowsForSixBoats(entries);
   const fastestBoats = fastestExhibitionBoats(rows);
-  const [searchParams] = useSearchParams();
-  const scenario = searchParams.get('scenario');
   return (
     <Table.ScrollContainer minWidth={640} type="native" className={styles.scroll}>
       <Table
@@ -67,35 +56,14 @@ export function EntryTable({
             const withdrawn = isWithdrawn(row.entry_number, conditions);
             const unpublished = entry === null;
             const fastest = fastestBoats.has(row.entry_number);
-            const racerName = entry?.racer_name ?? null;
-            const racerNumber = entry?.racer_number ?? null;
 
             return (
               <Table.Tr key={row.entry_number}>
                 <Table.Td className={styles.sticky}>
                   <BoatBadge entryNumber={row.entry_number} />{' '}
-                  {entry && racerName ? (
-                    <Text span>
-                      {racerNumber ? (
-                        <Link to={racerPageTo(racerNumber, scenario)}>
-                          {racerName}
-                        </Link>
-                      ) : (
-                        racerName
-                      )}
-                      {racerNumber ? (
-                        <>
-                          {' ('}
-                          <Link to={racerPageTo(racerNumber, scenario)}>
-                            {racerNumber}
-                          </Link>
-                          {')'}
-                        </>
-                      ) : null}
-                    </Text>
-                  ) : (
-                    <Text span>—</Text>
-                  )}
+                  <Text span>
+                    <RacerName entry={entry} showNumber />
+                  </Text>
                   {withdrawn ? (
                     <Text span className={styles.withdrawn}>
                       {' '}

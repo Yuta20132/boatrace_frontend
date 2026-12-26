@@ -348,6 +348,8 @@ export interface components {
             finish_order?: number | null;
             /** Start Timing */
             start_timing?: number | null;
+            /** Race Time Sec */
+            race_time_sec?: number | null;
             /** Course */
             course?: number | null;
             /** Status Code */
