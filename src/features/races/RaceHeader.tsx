@@ -20,17 +20,17 @@ export function RaceHeader({
   updatedAtUtc,
 }: RaceHeaderProps) {
   return (
-    <Stack gap={4}>
-      <Title order={2}>
-        {stadiumName} {raceNumber}R
-      </Title>
-      <Group>
-        <Text>締切 {formatJapanTime(closingAtUtc)}</Text>
+    <Group justify="space-between" gap="xs">
+      <Group gap="sm">
+        <Title order={1} size="h2">{stadiumName} {raceNumber}R</Title>
+        <Text fw={700}>締切 {formatJapanTime(closingAtUtc)}</Text>
         <Text>{raceStatus}</Text>
-        <Text>{asOf ? '過去' : '最新'}</Text>
+        <Text size="sm" fw={700} c={asOf ? "yellow.3" : "cyan.2"}>{asOf ? '過去' : '最新'}</Text>
       </Group>
-      {asOf ? <Timestamp label="参照時刻" value={asOf} /> : null}
-      <Timestamp label="更新時刻" value={updatedAtUtc} />
-    </Stack>
+      <Stack gap={0}>
+        {asOf ? <Timestamp label="参照時刻" value={asOf} /> : null}
+        <Timestamp label="更新時刻" value={updatedAtUtc} />
+      </Stack>
+    </Group>
   );
 }

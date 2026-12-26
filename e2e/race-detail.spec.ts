@@ -563,3 +563,13 @@ test('opens a full-width evidence drawer on a smartphone', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: '根拠を見る' })).toBeFocused();
 });
+
+test('opens the detail from the deadline area of a race row', async ({ page }) => {
+  await page.goto('/races?date=2026-12-19&stadium=24');
+  const row = page.getByRole('row').filter({ hasText: '12R' });
+  await expect(row).toBeVisible();
+  const deadline = await row.getByText('20:40').boundingBox();
+  if (!deadline) throw new Error('締切が表示されていません');
+  await page.mouse.click(deadline.x + deadline.width / 2, deadline.y + deadline.height / 2);
+  await expect(page.getByRole('heading', { name: '大村 12R' })).toBeVisible();
+});

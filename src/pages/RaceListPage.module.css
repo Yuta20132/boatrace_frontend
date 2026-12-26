@@ -1,0 +1,39 @@
+.bar {
+  background: white;
+  border-bottom: 1px solid #dfe7f2;
+}
+
+.nav, .nav a, .brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav {
+  justify-content: space-between;
+  height: 68px;
+}
+
+.brand {
+  font: italic 950 23px Arial, sans-serif;
+  letter-spacing: -1px;
+  color: #102950;
+}
+
+.nav a {
+  font-size: 14px;
+  font-weight: 600;
+  color: #304967;
+  text-decoration: none;
+}
+
+.nav a:hover {
+  color: #1557db;
+}
+
+@media (max-width: 36em) {
+  .brand { font-size: 18px; gap: 4px; }
+  .brand svg { width: 32px; }
+  .nav a { font-size: 12px; gap: 4px; }
+  .nav { height: 56px; }
+}

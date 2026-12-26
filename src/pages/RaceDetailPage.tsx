@@ -257,6 +257,8 @@ export function RaceDetailPage() {
                 asOf={asOf}
                 updatedAtUtc={lastFetchedAtUtc(detailQuery.dataUpdatedAt)}
               />
+            </div>
+            <div className={styles.controls}>
               <AsOfControls
                 asOf={asOf}
                 onSelectAsOf={(nextAsOf) => {
@@ -303,7 +305,7 @@ export function RaceDetailPage() {
                 setSearchParams(params);
               }}
             >
-              <Tabs.List>
+              <Tabs.List className={styles.tabs}>
                 <Tabs.Tab value="overview">概要</Tabs.Tab>
                 <Tabs.Tab value="trifectas">全組番・オッズ</Tabs.Tab>
                 <Tabs.Tab value="result">確定結果</Tabs.Tab>
@@ -312,6 +314,7 @@ export function RaceDetailPage() {
               <Tabs.Panel value="overview" pt="md">
                 <div className={styles.overview}>
                   <Stack className={styles.main}>
+                    <h2 className={styles.heading}>出走表・展示</h2>
                     <WeatherSummary weather={detail.weather} />
                     <RaceConditions conditions={detail.conditions} />
                     <EntryTable

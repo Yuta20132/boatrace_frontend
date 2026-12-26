@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { HttpNetworkFrame } from 'msw/experimental';
 import '@mantine/core/styles.css';
+import './app/base.css';
 import { App } from './app/App';
 
 async function enableMocking() {

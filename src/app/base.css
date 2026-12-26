@@ -1,0 +1,10 @@
+body {
+  background: #f3f7fc;
+  color: #162d4c;
+  font-variant-numeric: tabular-nums;
+}
+
+a {
+  color: #175dcc;
+  text-underline-offset: 3px;
+}

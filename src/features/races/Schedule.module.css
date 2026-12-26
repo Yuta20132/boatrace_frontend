@@ -1,0 +1,144 @@
+.panel {
+  background: white;
+  border: 1px solid #dce5f0;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 14px #17376408;
+}
+
+.banner {
+  background: url('./race.svg') right center / auto 100% no-repeat,
+    linear-gradient(110deg, #113881, #105ce0 56%, #0fb7ea);
+  padding: 30px 32px;
+  color: white;
+}
+
+.context {
+  margin-top: 12px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.context span, .toolbar, .prediction, .status, .time {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 20px 24px;
+  gap: 14px;
+}
+
+.days button, .venue input {
+  color: #203958;
+  border-color: #d0dae8;
+}
+
+.days button:nth-child(2) {
+  color: #1359cc;
+  background: #eff6ff;
+}
+
+.venue { width: 160px; }
+.updated {
+  margin-left: auto;
+  font-size: 13px;
+  color: #546783;
+}
+
+.table th, .table td {
+  padding: 20px 10px;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.table th {
+  background: #f8fafd;
+  color: #536580;
+  font-size: 13px;
+  padding-block: 14px;
+}
+
+.table :is(th,td):first-child { padding-left: 32px; width: 28%; }
+.table :is(th,td):last-child { width: 60px; }
+.table tr { position: relative; border-color: #e5ebf3; }
+.table tbody tr:is(:hover,:focus-within) { background: #f3f8ff; }
+.name { display: inline-block; min-width: 56px; margin-right: 12px; }
+.link {
+  color: #155bcf;
+  font: 750 21px Arial, sans-serif;
+  text-decoration: none;
+  vertical-align: middle;
+}
+
+.link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.link:focus-visible::after { outline: 2px solid #1462dc; outline-offset: -3px; }
+.time { font: 600 18px Arial, sans-serif; }
+.time svg { color: #8496b0; }
+.status {
+  font-size: 13px;
+  border-radius: 20px;
+  padding: 5px 12px;
+  background: #edf1f7;
+  color: #50607a;
+}
+
+.status::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.status[data-status="結果待ち"] { color: #925300; background: #fff3d9; }
+.status[data-status="開催中"] { color: #145dc9; background: #e4efff; }
+.status[data-status="中止"] { color: #ac3043; background: #ffeeef; }
+.prediction { font-size: 14px; color: #536580; }
+.prediction[data-status="ready"] { color: #007a60; }
+.table svg { vertical-align: middle; }
+
+@media (max-width: 58em) {
+  .toolbar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(100px, 34%); }
+  .days button { flex: 1; }
+  .venue { width: 100%; min-width: 0; }
+  .updated { margin-left: 0; }
+  .banner { background-position: right -90px center, center; }
+}
+
+@media (max-width: 42em) {
+  .banner {
+    padding: 18px 16px;
+    background-size: auto 69%, cover;
+    background-position: right -55px bottom, center;
+  }
+  .banner h1 { font-size: 25px; }
+  .context { flex-direction: column; align-items: start; gap: 5px; font-size: 12px; }
+  .toolbar { padding: 12px; gap: 10px; }
+  .toolbar button { padding-inline: 6px; font-size: 12px; }
+  .days button { padding-inline: 2px; }
+  .days svg { width: 12px; }
+  .updated { font-size: 11px; }
+  .table :is(th,td) { padding: 14px 2px; font-size: 12px; }
+  .table :is(th,td):first-child { padding-left: 10px; width: 23%; }
+  .table :is(th,td):last-child { width: 23px; }
+  .name { display: block; min-width: 0; margin: 0; }
+  .time, .link { font-size: 15px; }
+  .time svg { display: none; }
+  .prediction, .status { font-size: 11px; gap: 3px; }
+  .status { padding: 4px 6px; }
+  .status::before { width: 5px; height: 5px; }
+  .prediction svg { width: 14px; }
+}
+
+@media (max-width: 22em) {
+  .banner { background-size: auto 55%, cover; }
+}

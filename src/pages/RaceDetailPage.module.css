@@ -1,9 +1,13 @@
 .page {
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .header {
-  background: var(--mantine-color-body);
+  background: linear-gradient(110deg, #113881, #105ce0);
+  color: white;
+  padding: 16px 20px;
+  border-radius: 14px;
+  --mantine-color-dimmed: #e2eeff;
 }
 
 .overview {
@@ -22,7 +26,6 @@
     position: sticky;
     top: 0;
     z-index: 2;
-    padding-bottom: 0.5rem;
   }
 
   .top {
@@ -58,4 +61,34 @@
     grid-column: 2;
     grid-row: 2;
   }
+}
+
+.controls, .main, .top, .analysis {
+  background: white;
+  border: 1px solid #dce5f0;
+  padding: 16px;
+  border-radius: 14px;
+}
+
+.heading {
+  font-size: 21px;
+  margin: 0;
+}
+
+.tabs button {
+  font-weight: 600;
+}
+
+.tabs button[aria-selected="true"] {
+  color: #1359cc;
+}
+
+@media (max-width: 48em) {
+  .header, .controls, .main, .top, .analysis { padding: 12px; }
+  .header h1 { font-size: 21px; }
+  .header p { font-size: 13px; }
+  .controls > div { gap: 8px; }
+  .controls > div > div { width: 100%; min-width: 0; }
+  .controls button { flex: auto; font-size: 12px; padding: 0 6px; }
+  .tabs button { flex: auto; padding-inline: 2px; font-size: 12px; }
 }
