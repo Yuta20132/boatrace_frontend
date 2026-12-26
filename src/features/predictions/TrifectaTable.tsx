@@ -29,7 +29,7 @@ function CombinationDisplay({ combination }: { combination: number[] }) {
           <BoatBadge entryNumber={boat} />
         </span>
       ))}
-      <Text span>{combinationKey(combination)}</Text>
+
     </span>
   );
 }
@@ -113,7 +113,7 @@ export function TrifectaTable({
       {visibleRows.length === 0 ? (
         <Text>該当する組番がありません</Text>
       ) : (
-        <Table.ScrollContainer minWidth={520} type="native" className={styles.scroll}>
+        <div className={styles.scroll}>
           <Table
             striped
             highlightOnHover
@@ -130,20 +130,21 @@ export function TrifectaTable({
                   <button
                     type="button"
                     className={styles.sortButton}
+                    aria-label="確率で並べ替え"
                     onClick={() => toggleSort('probability')}
                   >
-                    確率で並べ替え
+                    確率
                   </button>
                 </Table.Th>
                 <Table.Th aria-sort={sortKey === 'odds' ? (sortDirection === 'desc' ? 'descending' : 'ascending') : 'none'}>
-                  <div>{oddsColumnHeading}</div>
                   <button
                     type="button"
                     className={styles.sortButton}
                     onClick={() => toggleSort('odds')}
+                    aria-label={oddsSortLabel}
                     disabled={oddsPending}
                   >
-                    {oddsSortLabel}
+                    {oddsColumnHeading}
                   </button>
                 </Table.Th>
               </Table.Tr>
@@ -166,7 +167,7 @@ export function TrifectaTable({
               })}
             </Table.Tbody>
           </Table>
-        </Table.ScrollContainer>
+        </div>
       )}
     </>
   );

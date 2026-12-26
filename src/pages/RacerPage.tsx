@@ -1,6 +1,7 @@
+import { SiteHeader } from '../components/SiteHeader';
 import { Container, Skeleton, Stack, Text, Title } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
-import { Link, useParams } from 'react-router';
+import { useParams } from 'react-router';
 import { todayInJapan } from '../lib/datetime';
 import { listHref, readListContext } from '../lib/listNavigation';
 import { keys } from '../api/queryKeys';
@@ -27,29 +28,31 @@ export function RacerPage() {
 
   if (racerQuery.isError || !racerQuery.data) {
     return (
-      <Container py="md">
-        <Stack>
-          <Link to={backTo}>開催一覧へ戻る</Link>
+      <>
+        <SiteHeader backTo={backTo} />
+        <Container py="md">
           <FetchError
             error={racerQuery.error}
             onRetry={() => void racerQuery.refetch()}
           />
-        </Stack>
-      </Container>
+        </Container>
+      </>
     );
   }
 
   const racer = racerQuery.data.data;
 
   return (
-    <Container py="md">
+    <>
+    <SiteHeader backTo={backTo} />
+    <Container component="main" className="secondary" size="xl" py="md">
       <Stack>
-        <Link to={backTo}>開催一覧へ戻る</Link>
         <Title order={1}>{racer.racer_name}</Title>
         <Text>登録番号 {racer.racer_number}</Text>
         <Title order={2}>出走したレース</Title>
         <RacerRaceList races={racer.races} />
       </Stack>
     </Container>
+    </>
   );
 }

@@ -594,3 +594,28 @@ test('opens the detail from the deadline area of a race row', async ({ page }) =
   await page.mouse.click(deadline.x + deadline.width / 2, deadline.y + deadline.height / 2);
   await expect(page.getByRole('heading', { name: '大村 12R' })).toBeVisible();
 });
+
+test('opens odds directly and fits rank, combination, probability and odds together', async ({ page }) => {
+  await page.goto('/races?date=2026-12-19&stadium=all');
+  await page.getByRole('link', { name: '大村 第12レース オッズ' }).click();
+  await expect(page.getByRole('tab', { name: '全組番・オッズ' })).toHaveAttribute('aria-selected', 'true');
+  const odds = page.getByRole('table', { name: '全組番' });
+  await expect(odds.locator('tbody tr').first().locator('td').last()).toBeInViewport({ ratio: 1 });
+  await page.getByRole('link', { name: '開催一覧へ戻る' }).click();
+  await expect(page).toHaveURL(/date=2026-12-19&stadium=all/);
+  await page.getByRole('link', { name: '大村 第12レース 結果' }).click();
+  await expect(page.getByRole('tab', { name: '確定結果' })).toHaveAttribute('aria-selected', 'true');
+});
+
+test('switches reference time from the collapsed controls and returns to latest', async ({ page }) => {
+  await page.goto('/races/48201?tab=overview');
+  const input = page.getByLabel('参照時刻（日本時間）');
+  await expect(page.getByRole('table', { name: '出走表' })).toBeVisible();
+  await expect(input).toBeHidden();
+  await page.getByText('参照時刻を変更').click();
+  await input.fill('2026-12-19T20:36:00');
+  await page.getByRole('button', { name: 'この時刻を表示' }).click();
+  await expect(page).toHaveURL(/as_of=2026-12-19T11%3A36%3A00Z/);
+  await page.getByRole('button', { name: '最新へ戻る' }).click();
+  await expect(page).not.toHaveURL(/as_of/);
+});

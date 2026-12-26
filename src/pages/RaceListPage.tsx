@@ -1,7 +1,5 @@
 import { Container, Skeleton, Stack } from '@mantine/core';
-import { IconHistory } from '@tabler/icons-react';
-import { Link } from 'react-router';
-import styles from './RaceListPage.module.css';
+import { SiteHeader } from '../components/SiteHeader';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router';
@@ -119,21 +117,8 @@ export function RaceListPage() {
 
   return (
     <>
-      <header className={styles.bar}>
-        <Container size="lg" className={styles.nav}>
-          <div className={styles.brand}>
-            <svg width="41" height="32" viewBox="0 0 41 32" aria-hidden="true">
-              <path fill="#1557db" d="M0 18 13 2h23l-5 6H16l-3 4h14l-5 6z"/>
-              <path fill="#08b8d8" d="M0 21h24l12-15h5L26 27H5z"/>
-            </svg>
-            BOAT RACE
-          </div>
-          <Link to={`/paper?start_date=${date}&end_date=${date}`}>
-            <IconHistory size={19} /> 仮想購入履歴
-          </Link>
-        </Container>
-      </header>
-      <Container component="main" size="lg" py="lg">
+      <SiteHeader date={date} />
+      <Container component="main" size="xl" py="lg">
         <Stack gap="lg">
           <RaceFilters
             date={date}

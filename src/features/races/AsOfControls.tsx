@@ -1,25 +1,25 @@
 import { Button, Group, TextInput } from '@mantine/core';
 import { useState } from 'react';
 import {
-  DESIGN_COMMENTARY_HIDDEN_AS_OF_UTC,
-  DESIGN_REFERENCE_AS_OF_UTC,
   japanDateTimeLocalToUtcIso,
   utcIsoToJapanDateTimeLocal,
 } from '../../lib/asOf';
 
 type AsOfControlsProps = {
+  defaultTime: string;
   asOf: string | null;
   onSelectAsOf: (asOf: string) => void;
   onReturnToLatest: () => void;
 };
 
 export function AsOfControls({
+  defaultTime,
   asOf,
   onSelectAsOf,
   onReturnToLatest,
 }: AsOfControlsProps) {
   const [localValue, setLocalValue] = useState(
-    asOf ? utcIsoToJapanDateTimeLocal(asOf) : '2026-12-19T20:35:08',
+    () => utcIsoToJapanDateTimeLocal(asOf ?? defaultTime),
   );
 
   return (
@@ -33,6 +33,7 @@ export function AsOfControls({
       />
       <Button
         variant="default"
+        disabled={!japanDateTimeLocalToUtcIso(localValue)}
         onClick={() => {
           const next = japanDateTimeLocalToUtcIso(localValue);
           if (next) {
@@ -41,18 +42,6 @@ export function AsOfControls({
         }}
       >
         この時刻を表示
-      </Button>
-      <Button
-        variant="light"
-        onClick={() => onSelectAsOf(DESIGN_COMMENTARY_HIDDEN_AS_OF_UTC)}
-      >
-        20:35:08を表示
-      </Button>
-      <Button
-        variant="light"
-        onClick={() => onSelectAsOf(DESIGN_REFERENCE_AS_OF_UTC)}
-      >
-        20:36:00を表示
       </Button>
       {asOf ? (
         <Button variant="default" onClick={onReturnToLatest}>

@@ -8,3 +8,37 @@ a {
   color: #175dcc;
   text-underline-offset: 3px;
 }
+
+main table:not([aria-label="レース一覧"]) {
+  background: white;
+  font-size: 14px;
+  --table-striped-color: #f6f9fd;
+  --table-border-color: #dce5f0;
+  --table-highlight-on-hover-color: #eaf4ff;
+}
+
+main table:not([aria-label="レース一覧"]) th {
+  background: #eaf1fa;
+  color: #26496f;
+  font-weight: 700;
+}
+
+main :is(h2,h3) {
+  border-left: 4px solid #1262cf;
+  padding-left: 9px;
+  font-size: 19px;
+  line-height: 1.3;
+}
+
+.secondary h1 { font-size: 24px; color: #133f80; }
+.secondary > div {
+  background: white;
+  border-radius: 10px;
+  border: 1px solid #dce5f0;
+  padding: 18px;
+}
+@media (max-width: 40em) {
+  .secondary { padding-inline: 9px; }
+  .secondary > div { padding: 10px; }
+  .secondary .mantine-Group-root > div { flex: 1 1 130px; min-width: 0; }
+}

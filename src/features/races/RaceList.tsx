@@ -1,4 +1,4 @@
-import { IconChevronRight, IconCircleCheck, IconClock } from '@tabler/icons-react';
+import { IconCircleCheck, IconClock } from '@tabler/icons-react';
 import styles from './Schedule.module.css';
 import { Table, Text } from '@mantine/core';
 import { Link, useSearchParams } from 'react-router';
@@ -42,13 +42,12 @@ export function RaceList({
             <Table.Th>締切</Table.Th>
             <Table.Th>開催状態</Table.Th>
             <Table.Th>予測状態</Table.Th>
-            <Table.Th aria-label="詳細" />
+            <Table.Th>レース別情報</Table.Th>
           </Table.Tr>
         </Table.Thead>
         <Table.Tbody>
           {sorted.map((race) => {
             const params = new URLSearchParams({
-              tab: 'overview',
               date: listDate,
               stadium: listStadium,
             });
@@ -56,19 +55,21 @@ export function RaceList({
               params.set('scenario', scenario);
             }
             const status = raceStatusLabel(race);
+            const venue = stadiumNameFor(race.stadium_number, stadiums);
+            const remember = () => rememberListScroll(`${listDate}:${listStadium}`, window.scrollY);
+            const href = (tab: string) => {
+              const query = new URLSearchParams(params);
+              query.set('tab', tab);
+              return `/races/${race.race_id}?${query}`;
+            };
             return (
               <Table.Tr key={race.race_id}>
                 <Table.Td>
-                  <span className={styles.name}>{stadiumNameFor(race.stadium_number, stadiums)}</span>
+                  <span className={styles.name}>{venue}</span>
                   <Link
                     className={styles.link}
-                    to={`/races/${race.race_id}?${params.toString()}`}
-                    onClick={() => {
-                      rememberListScroll(
-                        `${listDate}:${listStadium}`,
-                        window.scrollY,
-                      );
-                    }}
+                    to={href('overview')}
+                    onClick={remember}
                   >
                     {race.race_number}R
                   </Link>
@@ -83,7 +84,20 @@ export function RaceList({
                     {predictionStatusLabel(race.prediction_status)}
                   </span>
                 </Table.Td>
-                <Table.Td><IconChevronRight size={19} color="#8496b0" /></Table.Td>
+                <Table.Td aria-label="レース別情報">
+                  <div className={styles.actions}>
+                    {[
+                      ['overview', '出走表・予測'],
+                      ['trifectas', 'オッズ'],
+                      ['result', '結果'],
+                    ].map(([tab, label]) => (
+                      <Link key={tab} to={href(tab)} onClick={remember}
+                        aria-label={`${venue} 第${race.race_number}レース ${label}`}>
+                        {label}
+                      </Link>
+                    ))}
+                  </div>
+                </Table.Td>
               </Table.Tr>
             );
           })}

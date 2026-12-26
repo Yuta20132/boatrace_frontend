@@ -24,10 +24,10 @@ function withdrawnLabel(conditions: RaceConditionsView | null | undefined): stri
 export function RaceConditions({ conditions }: RaceConditionsProps) {
   return (
     <Group gap="lg" aria-label="開催条件">
-      <Text>中止 {formatConditionFlag(conditions?.is_cancelled)}</Text>
-      <Text>欠場 {withdrawnLabel(conditions)}</Text>
-      <Text>安定板 {formatConditionFlag(conditions?.has_stabilizer)}</Text>
-      <Text>進入固定 {formatConditionFlag(conditions?.is_fixed_entry)}</Text>
+      <Text data-active={Boolean(conditions?.is_cancelled)}>中止 {formatConditionFlag(conditions?.is_cancelled)}</Text>
+      <Text data-active={Boolean(conditions?.withdrawn_entries?.length)}>欠場 {withdrawnLabel(conditions)}</Text>
+      <Text data-active={Boolean(conditions?.has_stabilizer)}>安定板 {formatConditionFlag(conditions?.has_stabilizer)}</Text>
+      <Text data-active={Boolean(conditions?.is_fixed_entry)}>進入固定 {formatConditionFlag(conditions?.is_fixed_entry)}</Text>
     </Group>
   );
 }

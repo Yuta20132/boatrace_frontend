@@ -1,7 +1,7 @@
 .panel {
   background: white;
   border: 1px solid #dce5f0;
-  border-radius: 16px;
+  border-radius: 10px;
   overflow: hidden;
   box-shadow: 0 4px 14px #17376408;
 }
@@ -9,7 +9,7 @@
 .banner {
   background: url('./race.svg') right center / auto 100% no-repeat,
     linear-gradient(110deg, #113881, #105ce0 56%, #0fb7ea);
-  padding: 30px 32px;
+  padding: 22px 28px;
   color: white;
 }
 
@@ -28,7 +28,7 @@
 .toolbar {
   display: flex;
   flex-wrap: wrap;
-  padding: 20px 24px;
+  padding: 14px 24px;
   gap: 14px;
 }
 
@@ -50,20 +50,20 @@
 }
 
 .table th, .table td {
-  padding: 20px 10px;
+  padding: 13px 10px;
   font-weight: 600;
   font-size: 15px;
 }
 
 .table th {
-  background: #f8fafd;
-  color: #536580;
+  background: #193e70;
+  color: #fff;
   font-size: 13px;
   padding-block: 14px;
 }
 
-.table :is(th,td):first-child { padding-left: 32px; width: 28%; }
-.table :is(th,td):last-child { width: 60px; }
+.table :is(th,td):first-child { padding-left: 32px; width: 21%; }
+.table :is(th,td):last-child { width: 32%; }
 .table tr { position: relative; border-color: #e5ebf3; }
 .table tbody tr:is(:hover,:focus-within) { background: #f3f8ff; }
 .name { display: inline-block; min-width: 56px; margin-right: 12px; }
@@ -127,18 +127,43 @@
   .days button { padding-inline: 2px; }
   .days svg { width: 12px; }
   .updated { font-size: 11px; }
-  .table :is(th,td) { padding: 14px 2px; font-size: 12px; }
-  .table :is(th,td):first-child { padding-left: 10px; width: 23%; }
-  .table :is(th,td):last-child { width: 23px; }
-  .name { display: block; min-width: 0; margin: 0; }
-  .time, .link { font-size: 15px; }
+}
+.actions {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1fr;
+  gap: 6px;
+}
+.actions a {
+  background: white;
+  border: 1px solid #c5d5eb;
+  border-radius: 6px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 36px;
+  text-decoration: none;
+}
+.actions a:first-child { background: #115bcc; color: white; border-color: #115bcc; }
+.actions a:is(:hover,:focus-visible) { background: #103d8c; color: white; }
+@media (max-width: 52em) {
+  .table, .table thead, .table tbody { display: block; }
+  .table tr { display: grid; grid-template-columns: 28% 21% 25% 26%; align-items: center; padding: 0 10px; }
+  .table thead tr { background: #193e70; }
+  .table :is(th,td), .table :is(th,td):first-child { padding: 10px 0; width: auto; font-size: 12px; }
+  .table th:last-child { display: none; }
+  .table td:last-child { width: auto; grid-column: 1 / -1; padding: 0 0 12px; }
+  .name { min-width: 0; margin-right: 5px; }
+  .time, .link { font-size: 16px; }
   .time svg { display: none; }
-  .prediction, .status { font-size: 11px; gap: 3px; }
+  .prediction, .status { font-size: 12px; gap: 3px; }
   .status { padding: 4px 6px; }
   .status::before { width: 5px; height: 5px; }
   .prediction svg { width: 14px; }
 }
-
-@media (max-width: 22em) {
+@media (max-width: 23em) {
   .banner { background-size: auto 55%, cover; }
+  .prediction svg, .status::before { display: none; }
+  .toolbar { padding: 8px; gap: 6px; }
+  .toolbar button svg { display: none; }
+  .updated { font-size: 10px; }
 }

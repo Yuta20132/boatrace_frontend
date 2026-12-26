@@ -2,11 +2,11 @@ import { Badge } from '@mantine/core';
 
 const boatColors: Record<number, string> = {
   1: 'white',
-  2: 'dark',
+  2: '#202833',
   3: 'red',
   4: 'blue',
-  5: 'yellow',
-  6: 'green',
+  5: '#ffda16',
+  6: '#008453',
 };
 
 type BoatBadgeProps = {
@@ -19,6 +19,12 @@ export function BoatBadge({ entryNumber }: BoatBadgeProps) {
 
   return (
     <Badge
+      radius={4}
+      size="lg"
+      w="1.75em"
+      h="1.75em"
+      px={0}
+      fz="sm"
       color={color}
       variant="filled"
       c={textColor}
