@@ -48,7 +48,7 @@ export function RacerPage() {
         <Title order={1}>{racer.racer_name}</Title>
         <Text>登録番号 {racer.racer_number}</Text>
         <Title order={2}>出走したレース</Title>
-        <RacerRaceList races={racer.races_provisional} />
+        <RacerRaceList races={racer.races} />
       </Stack>
     </Container>
   );

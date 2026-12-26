@@ -2,6 +2,15 @@ import { combinationKey } from '../../lib/formatters';
 import type { RankedCombination } from '../predictions/combinations';
 import type { EntryResult } from './api';
 
+export function formatRaceTime(seconds: number | null | undefined): string {
+  if (seconds == null) return '—';
+  const millis = Math.round(seconds * 1000);
+  const minutes = Math.floor(millis / 60000);
+  const wholeSeconds = String(Math.floor(millis / 1000) % 60).padStart(2, '0');
+  const fraction = String(millis % 1000).padStart(3, '0').replace(/0+$/, '') || '0';
+  return `${minutes}:${wholeSeconds}.${fraction}`;
+}
+
 export function parseCombination(value: string): number[] {
   return value
     .split('-')
@@ -9,19 +18,20 @@ export function parseCombination(value: string): number[] {
     .filter((part) => Number.isFinite(part));
 }
 
+export function compareFinishOrder(left: EntryResult, right: EntryResult) {
+  const leftPlace = left.finish_order ?? Infinity;
+  const rightPlace = right.finish_order ?? Infinity;
+  return leftPlace === rightPlace
+    ? left.entry_number - right.entry_number
+    : leftPlace - rightPlace;
+}
+
 export function trifectaCombinationsFromFinish(
   entries: readonly EntryResult[],
 ): number[][] {
   const ranked = entries
     .filter((entry) => entry.finish_order != null)
-    .slice()
-    .sort((left, right) => {
-      const placeDiff = (left.finish_order ?? 0) - (right.finish_order ?? 0);
-      if (placeDiff !== 0) {
-        return placeDiff;
-      }
-      return left.entry_number - right.entry_number;
-    });
+    .sort(compareFinishOrder);
 
   if (ranked.length < 3) {
     return [];

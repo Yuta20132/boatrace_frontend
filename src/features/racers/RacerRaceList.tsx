@@ -1,10 +1,10 @@
 import { Table, Text } from '@mantine/core';
 import { Link, useSearchParams } from 'react-router';
 import { formatJapanDate } from '../../lib/datetime';
-import type { ProvisionalRacerRace } from './api';
+import type { RacerRace } from './api';
 
 type RacerRaceListProps = {
-  races: ProvisionalRacerRace[];
+  races: RacerRace[];
 };
 
 export function RacerRaceList({ races }: RacerRaceListProps) {
@@ -31,8 +31,8 @@ export function RacerRaceList({ races }: RacerRaceListProps) {
             params.set('scenario', scenario);
           }
           return (
-            <Table.Tr key={`${race.meeting_date_provisional}-${race.race_id}`}>
-              <Table.Td>{formatJapanDate(race.meeting_date_provisional)}</Table.Td>
+            <Table.Tr key={`${race.race_date}-${race.race_id}`}>
+              <Table.Td>{formatJapanDate(race.race_date)}</Table.Td>
               <Table.Td>{race.stadium_name}</Table.Td>
               <Table.Td>
                 <Link to={`/races/${race.race_id}?${params.toString()}`}>

@@ -89,6 +89,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/racers/{racer_number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 選手名と公開済みの出走レース一覧を取得する */
+        get: operations["get_racer_api_v1_racers__racer_number__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/races/{race_id}/predictions": {
         parameters: {
             query?: never;
@@ -348,6 +365,8 @@ export interface components {
             finish_order?: number | null;
             /** Start Timing */
             start_timing?: number | null;
+            /** Race Time Sec */
+            race_time_sec?: number | null;
             /** Course */
             course?: number | null;
             /** Status Code */
@@ -802,6 +821,36 @@ export interface components {
             /** Water Temperature C */
             water_temperature_c?: number | null;
         };
+        /** RacerDetail */
+        RacerDetail: {
+            /** Racer Number */
+            racer_number: string;
+            /** Racer Name */
+            racer_name: string;
+            /** Races */
+            races: components["schemas"]["RacerRace"][];
+        };
+        /** RacerRace */
+        RacerRace: {
+            /** Race Id */
+            race_id: string;
+            /**
+             * Race Date
+             * Format: date
+             */
+            race_date: string;
+            /** Stadium Number */
+            stadium_number: number;
+            /** Stadium Name */
+            stadium_name: string;
+            /** Race Number */
+            race_number: number;
+        };
+        /** RacerResponse */
+        RacerResponse: {
+            data: components["schemas"]["RacerDetail"];
+            meta: components["schemas"]["AsOfMeta"];
+        };
         /** ReadyData */
         ReadyData: {
             /**
@@ -1169,6 +1218,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RaceDetailResponse"];
+                };
+            };
+            /** @description 不正なパラメータ (invalid_parameter) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 未認証 (unauthorized) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 権限不足 (forbidden) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description 対象が存在しない (not_found) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description データベース接続障害 (database_unavailable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_racer_api_v1_racers__racer_number__get: {
+        parameters: {
+            query?: {
+                /** @description 参照時刻 (タイムゾーン付きISO 8601)。省略時はリクエスト開始時刻。 */
+                as_of?: string | null;
+            };
+            header?: never;
+            path: {
+                racer_number: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RacerResponse"];
                 };
             };
             /** @description 不正なパラメータ (invalid_parameter) */

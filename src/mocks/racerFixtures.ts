@@ -1,6 +1,6 @@
 import type {
-  ProvisionalRacer,
-  ProvisionalRacerRace,
+  RacerDetail,
+  RacerRace,
 } from '../features/racers/api';
 import { mockMeetingDates, mockRacesForDate } from './raceListFixtures';
 import { raceDetailForScenario } from './raceFixtures';
@@ -13,9 +13,9 @@ type RacerIdentity = {
 function racesEnteredBy(
   racerNumber: string,
   now: Date,
-): { identity: RacerIdentity | null; races: ProvisionalRacerRace[] } {
+): { identity: RacerIdentity | null; races: RacerRace[] } {
   let identity: RacerIdentity | null = null;
-  const races: ProvisionalRacerRace[] = [];
+  const races: RacerRace[] = [];
 
   for (const date of mockMeetingDates(now)) {
     for (const race of mockRacesForDate(date, null, 'ready', now)) {
@@ -32,7 +32,7 @@ function racesEnteredBy(
       };
       races.push({
         race_id: race.race_id,
-        meeting_date_provisional: date,
+        race_date: date,
         stadium_number: race.stadium_number,
         stadium_name: race.stadium_number === 24 ? '大村' : '仮置き場',
         race_number: race.race_number,
@@ -45,12 +45,12 @@ function racesEnteredBy(
 
 /**
  * Builds a mock racer from the existing fictional race fixtures.
- * Unknown registration numbers return null. This is not the API contract.
+ * Unknown registration numbers return null.
  */
 export function mockRacerByNumber(
   racerNumber: string,
   now: Date = new Date(),
-): ProvisionalRacer | null {
+): RacerDetail | null {
   const { identity, races } = racesEnteredBy(racerNumber, now);
   if (!identity) {
     return null;
@@ -58,6 +58,6 @@ export function mockRacerByNumber(
   return {
     racer_name: identity.racer_name,
     racer_number: identity.racer_number,
-    races_provisional: races,
+    races,
   };
 }

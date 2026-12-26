@@ -488,6 +488,7 @@ export function RaceDetailPage() {
                       />
                     ) : null}
                     <ResultSection
+                      raceEntries={detail.entries}
                       result={resultQuery.data?.data ?? null}
                       rankedTrifectas={
                         predictionQuery.data?.data.trifectas
