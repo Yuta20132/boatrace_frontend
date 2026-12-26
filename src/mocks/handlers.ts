@@ -35,10 +35,10 @@ import { resetRefreshFailCounts, shouldFailRefresh } from './refreshFail';
 import { resultForScenario } from './resultFixtures';
 
 const stadiums = [
-  { stadium_number: 24, name: '大村' },
+  { stadium_number: 24, stadium_name: '大村' },
   {
     stadium_number: FICTIONAL_STADIUM_NUMBER,
-    name: FICTIONAL_STADIUM_NAME,
+    stadium_name: FICTIONAL_STADIUM_NAME,
   },
 ];
 
@@ -66,6 +66,22 @@ function maybeRefreshFail(scenario: string, key: string) {
   return scenario === 'refresh_fail' && shouldFailRefresh(key);
 }
 
+function emptyPaperTotals() {
+  return (['4-B', 'at_least_two', 'all_three'] as const).map((strategy) => ({
+    strategy,
+    skipped: 0,
+    bets: 0,
+    pending: 0,
+    hits: 0,
+    refunds: 0,
+    stake_yen: 0,
+    settled_stake_yen: 0,
+    returned_yen: 0,
+    net_yen: 0,
+    roi_pct: null,
+  }));
+}
+
 export function resetMockHandlerState(): void {
   resetAnalysisRunningCounter();
   resetPredictionChangedState();
@@ -74,7 +90,7 @@ export function resetMockHandlerState(): void {
 
 export const handlers = [
   http.get('/api/v1/stadiums', () =>
-    HttpResponse.json({ data: stadiums, meta: {} }),
+    HttpResponse.json({ data: stadiums, meta: { count: stadiums.length } }),
   ),
   http.get('/api/v1/races', ({ request }) => {
     const url = new URL(request.url);
@@ -91,7 +107,7 @@ export const handlers = [
 
     return HttpResponse.json({
       data: races,
-      meta: { date },
+      meta: { as_of: new Date().toISOString(), count: races.length },
     });
   }),
   http.get('/api/v1/racers/:racerNumber', ({ params }) => {
@@ -137,8 +153,12 @@ export const handlers = [
       const predictionId = currentPredictionChangedId();
       return HttpResponse.json({
         data: {
+          race_id: raceId,
           prediction_id: predictionId,
-          prediction_status: 'ready',
+          run_id: 'v001_baseline_20261219_010000',
+          prediction_at_utc: '2026-12-19T11:35:00Z',
+          published_at_utc: '2026-12-19T11:35:04Z',
+          status: 'ready',
         },
         meta: { as_of: asOf },
       });
@@ -151,8 +171,14 @@ export const handlers = [
         : summary.prediction_status;
     return HttpResponse.json({
       data: {
+        race_id: raceId,
         prediction_id: predictionStatus === 'ready' ? 'pred_001' : null,
-        prediction_status: predictionStatus,
+        run_id: predictionStatus === 'ready' ? 'v001_baseline_20261219_010000' : null,
+        prediction_at_utc:
+          predictionStatus === 'ready' ? '2026-12-19T11:35:00Z' : null,
+        published_at_utc:
+          predictionStatus === 'ready' ? '2026-12-19T11:35:04Z' : null,
+        status: predictionStatus,
       },
       meta: { as_of: asOf },
     });
@@ -192,12 +218,17 @@ export const handlers = [
     if (scenario === 'prediction_changed' && predictionId === 'pred_001' && !asOf) {
       await delay(PRED_001_DELAYED_ANALYSIS_MS);
     }
+    const analysis = applyAsOfToAnalysis(
+      analysisForScenario(scenario, predictionId),
+      asOf,
+      predictionId,
+    );
     return HttpResponse.json({
-      data: applyAsOfToAnalysis(
-        analysisForScenario(scenario, predictionId),
-        asOf,
-        predictionId,
-      ),
+      data: analysis ?? {
+        prediction_id: predictionId,
+        status: 'pending',
+        payload: null,
+      },
       meta: { as_of: asOf },
     });
   }),
@@ -212,22 +243,24 @@ export const handlers = [
     }
     const asOf = asOfFromRequest(request);
     return HttpResponse.json({
-      data: evidenceForScenario(scenario, predictionId),
+      data: {
+        prediction_id: predictionId,
+        items: evidenceForScenario(scenario, predictionId),
+      },
       meta: { as_of: asOf },
     });
   }),
-  http.get('/api/v1/races/:raceId/odds', ({ request }) => {
+  http.get('/api/v1/races/:raceId/odds', ({ params, request }) => {
+    const raceId = String(params.raceId);
     const scenario = scenarioFrom(request);
     const asOf = asOfFromRequest(request);
-    const predictionAtUtc = new URL(request.url).searchParams.get(
-      'prediction_at_utc',
-    );
     if (scenario === 'offline') {
       return unavailableResponse();
     }
 
-    const items = oddsItemsForScenario(scenario).map((item) => {
-      if (!predictionAtUtc || item.odds === null) {
+    const predictionTimeOdds = asOf === '2026-12-19T11:35:00Z';
+    const trifectas = oddsItemsForScenario(scenario).map((item) => {
+      if (!predictionTimeOdds || item.odds === null) {
         return item;
       }
       return {
@@ -238,18 +271,46 @@ export const handlers = [
 
     return HttpResponse.json({
       data: {
-        items,
-        source_updated_at_utc: predictionAtUtc ?? '2026-12-19T11:30:00Z',
-        fetched_at_utc: asOf ?? predictionAtUtc ?? '2026-12-19T11:36:00Z',
+        race_id: raceId,
+        fetch_id: '900201',
         is_closing: false,
+        updated_at_utc: asOf ?? '2026-12-19T11:30:00Z',
+        available_at_utc: asOf ?? '2026-12-19T11:36:00Z',
+        trifectas,
       },
-      meta: { as_of: asOf, prediction_at_utc: predictionAtUtc },
+      meta: { as_of: asOf },
     });
   }),
-  http.get('/api/v1/races/:raceId/result', ({ request }) =>
+  http.get('/api/v1/races/:raceId/paper-predictions', ({ params, request }) => {
+    const raceId = String(params.raceId);
+    if (!isMockRaceId(raceId)) {
+      return notFoundResponse();
+    }
+    const asOf = asOfFromRequest(request);
+    return HttpResponse.json({
+      data: [],
+      meta: { as_of: asOf, count: 0 },
+    });
+  }),
+  http.get('/api/v1/paper/history', ({ request }) => {
+    const url = new URL(request.url);
+    const strategy = url.searchParams.get('strategy');
+    const totals = emptyPaperTotals().filter(
+      (item) => !strategy || item.strategy === strategy,
+    );
+    return HttpResponse.json({
+      data: [],
+      totals,
+      meta: { as_of: url.searchParams.get('as_of'), count: 0 },
+    });
+  }),
+  http.get('/api/v1/races/:raceId/result', ({ params, request }) =>
     HttpResponse.json({
-      data: resultForScenario(scenarioFrom(request)),
-      meta: {},
+      data: {
+        ...resultForScenario(scenarioFrom(request)),
+        race_id: String(params.raceId),
+      },
+      meta: { checked_at_utc: new Date().toISOString() },
     }),
   ),
 ];

@@ -77,7 +77,6 @@ const readyEntries: RaceEntry[] = [
     exhibition_st: 0.12,
     exhibition_course: 1,
     exhibition_time_sec: 6.72,
-    withdrawn_provisional: false,
   },
   {
     entry_number: 2,
@@ -87,7 +86,6 @@ const readyEntries: RaceEntry[] = [
     exhibition_st: -0.02,
     exhibition_course: 2,
     exhibition_time_sec: 6.8,
-    withdrawn_provisional: false,
   },
   {
     entry_number: 3,
@@ -97,7 +95,6 @@ const readyEntries: RaceEntry[] = [
     exhibition_st: 0,
     exhibition_course: 3,
     exhibition_time_sec: 6.72,
-    withdrawn_provisional: false,
   },
   {
     entry_number: 4,
@@ -107,7 +104,6 @@ const readyEntries: RaceEntry[] = [
     exhibition_st: null,
     exhibition_course: 4,
     exhibition_time_sec: 6.75,
-    withdrawn_provisional: false,
   },
   {
     entry_number: 5,
@@ -117,7 +113,6 @@ const readyEntries: RaceEntry[] = [
     exhibition_st: 0.14,
     exhibition_course: 5,
     exhibition_time_sec: 6.81,
-    withdrawn_provisional: false,
   },
   {
     entry_number: 6,
@@ -127,7 +122,6 @@ const readyEntries: RaceEntry[] = [
     exhibition_st: 0.11,
     exhibition_course: 6,
     exhibition_time_sec: 6.79,
-    withdrawn_provisional: false,
   },
 ];
 
@@ -146,29 +140,24 @@ export const FICTIONAL_STADIUM_NAME = '仮置き場';
 type MockRaceMeta = {
   race_number: number;
   stadium_number: number;
-  stadium_name: string;
 };
 
 const mockRaceMeta: Record<string, MockRaceMeta> = {
   [DESIGN_RACE_ID]: {
     race_number: 12,
     stadium_number: 24,
-    stadium_name: '大村',
   },
   [ALTERNATE_RACE_ID]: {
     race_number: 11,
     stadium_number: 24,
-    stadium_name: '大村',
   },
   [CLOSED_PENDING_RACE_ID]: {
     race_number: 10,
     stadium_number: 24,
-    stadium_name: '大村',
   },
   [FICTIONAL_STADIUM_RACE_ID]: {
     race_number: 1,
     stadium_number: FICTIONAL_STADIUM_NUMBER,
-    stadium_name: FICTIONAL_STADIUM_NAME,
   },
 };
 
@@ -202,38 +191,26 @@ function closingAtUtcForRace(
   return mockClosingAtUtc(now);
 }
 
-const baseSummary: Omit<RaceSummary, 'closing_at_utc'> = {
-  race_id: DESIGN_RACE_ID,
-  stadium_number: 24,
-  stadium_name: '大村',
-  race_number: 12,
-  race_status: '販売中',
-  prediction_status: 'ready',
-};
-
 function currentSummary(
   scenario?: MockScenario,
   raceId: string = DESIGN_RACE_ID,
 ): RaceSummary {
-  const meta = mockRaceMeta[raceId] ?? mockRaceMeta[DESIGN_RACE_ID];
+  const meta = mockRaceMeta[raceId] ?? mockRaceMeta[DESIGN_RACE_ID]!;
+  const closedAtUtc = closingAtUtcForRace(raceId, scenario ?? 'ready');
+  const closed = Date.now() >= Date.parse(closedAtUtc);
   const summary: RaceSummary = {
-    ...baseSummary,
     race_id: raceId,
-    race_number: meta.race_number,
+    race_date: todayInJapan(),
     stadium_number: meta.stadium_number,
-    stadium_name: meta.stadium_name,
-    closing_at_utc: closingAtUtcForRace(raceId, scenario ?? 'ready'),
+    race_number: meta.race_number,
+    closed_at_utc: closedAtUtc,
+    race_status: closed ? 'closed' : 'open',
+    prediction_status: 'ready',
   };
-  if (scenario === 'historical' || scenario === 'result_confirmed') {
+  if (scenario === 'historical' || scenario === 'result_confirmed' || scenario === 'result_tie') {
     return {
       ...summary,
-      race_status: '確定',
-    };
-  }
-  if (scenario === 'result_tie') {
-    return {
-      ...summary,
-      race_status: '確定',
+      race_status: 'finished',
     };
   }
   return summary;
@@ -272,22 +249,36 @@ export function raceSummaryForScenario(
   if (scenario === 'cancelled') {
     return {
       ...summary,
-      race_status: '中止',
+      race_status: 'cancelled',
       prediction_status: 'unavailable',
     };
   }
   return summary;
 }
 
-function warningsForScenario(scenario: MockScenario): string[] | null {
+function warningsForScenario(scenario: MockScenario): string[] {
   if (scenario === 'withdrawn') {
     return ['4号艇が欠場したため、このレースの予測は利用できません。'];
   }
   if (scenario === 'cancelled') {
     return ['レースが中止のため、このレースの予測は利用できません。'];
   }
-  return null;
+  return [];
 }
+
+function raceInfoFromSummary(summary: RaceSummary): RaceDetail['race'] {
+  return {
+    ...summary,
+    title: '架空開催',
+    distance_m: 1800,
+  };
+}
+
+const weather = {
+  wind_speed_mps: 3,
+  wave_height_cm: 2,
+  water_temperature_c: 14.5,
+};
 
 export function raceDetailForScenario(
   scenario: MockScenario,
@@ -296,37 +287,32 @@ export function raceDetailForScenario(
 ): RaceDetail {
   const summary = raceSummaryForScenario(scenario, raceId);
   const predictionId = predictionIdForScenario(scenario, asOf);
+  const race = raceInfoFromSummary(summary);
 
   if (scenario === 'before_exhibition') {
     return {
-      ...summary,
-      prediction_id: null,
+      race,
       entries: withExhibitionCleared(readyEntries),
-      weather: {
-        wind_speed_mps: 3,
-        wave_height_cm: 2,
-        water_temperature_c: 14.5,
-      },
-      conditions_provisional: {
-        cancelled: false,
-        stabilizer: false,
-        entry_fixed: false,
+      weather,
+      conditions: {
+        is_cancelled: false,
+        has_stabilizer: false,
+        is_fixed_entry: false,
+        withdrawn_entries: [],
       },
       prediction: null,
       analysis: null,
-      warnings_provisional: warningsForScenario(scenario),
+      warnings: warningsForScenario(scenario),
     };
   }
 
   if (scenario === 'withdrawn') {
     return {
-      ...summary,
-      prediction_id: null,
+      race,
       entries: readyEntries.map((entry) => {
         if (entry.entry_number === 4) {
           return {
             ...entry,
-            withdrawn_provisional: true,
             exhibition_st: null,
             exhibition_course: null,
             exhibition_time_sec: null,
@@ -342,69 +328,58 @@ export function raceDetailForScenario(
         }
         return entry;
       }),
-      weather: {
-        wind_speed_mps: 3,
-        wave_height_cm: 2,
-        water_temperature_c: 14.5,
-      },
-      conditions_provisional: {
-        cancelled: false,
-        stabilizer: true,
-        entry_fixed: true,
+      weather,
+      conditions: {
+        is_cancelled: false,
+        has_stabilizer: true,
+        is_fixed_entry: true,
+        withdrawn_entries: [4],
       },
       prediction: null,
       analysis: null,
-      warnings_provisional: warningsForScenario(scenario),
+      warnings: warningsForScenario(scenario),
     };
   }
 
   if (scenario === 'cancelled') {
     return {
-      ...summary,
-      prediction_id: null,
+      race,
       entries: readyEntries,
-      weather: {
-        wind_speed_mps: 3,
-        wave_height_cm: 2,
-        water_temperature_c: 14.5,
-      },
-      conditions_provisional: {
-        cancelled: true,
-        stabilizer: false,
-        entry_fixed: false,
+      weather,
+      conditions: {
+        is_cancelled: true,
+        has_stabilizer: false,
+        is_fixed_entry: false,
+        withdrawn_entries: [],
       },
       prediction: null,
       analysis: null,
-      warnings_provisional: warningsForScenario(scenario),
+      warnings: warningsForScenario(scenario),
     };
   }
 
   if (scenario === 'conditions_unfetched') {
     return {
-      ...summary,
-      prediction_id: predictionId,
-      entries: readyEntries.map((entry) => ({
-        entry_number: entry.entry_number,
-        racer_name: entry.racer_name,
-        racer_number: entry.racer_number,
-        average_st: entry.average_st,
-        exhibition_st: entry.exhibition_st,
-        exhibition_course: entry.exhibition_course,
-        exhibition_time_sec: entry.exhibition_time_sec,
-      })),
+      race: { ...race, prediction_status: 'ready' },
+      entries: readyEntries,
       weather: {
         wind_speed_mps: null,
         wave_height_cm: null,
         water_temperature_c: null,
       },
+      conditions: {} as RaceDetail['conditions'],
       prediction: {
         prediction_id: predictionId,
-        trifectas: topPredictionTrifectas(5),
-        first_place_probabilities:
-          predictionFixture.data.first_place_probabilities,
+        run_id: predictionFixture.data.run_id,
+        prediction_at_utc: predictionFixture.data.prediction_at_utc,
+        published_at_utc: predictionFixture.data.published_at_utc,
+        top_trifectas: topPredictionTrifectas(5).map((item) => ({
+          combination: item.combination as [number, number, number],
+          probability: item.probability,
+        })),
       },
       analysis: detailAnalysisForScenario(scenario, predictionId),
-      warnings_provisional: warningsForScenario(scenario),
+      warnings: [],
     };
   }
 
@@ -412,8 +387,7 @@ export function raceDetailForScenario(
     scenario === 'prediction_changed' ? 'analysis_running' : scenario;
 
   return {
-    ...summary,
-    prediction_id: predictionId,
+    race,
     entries:
       raceId === FICTIONAL_STADIUM_RACE_ID
         ? readyEntries.map((entry) => ({
@@ -422,22 +396,27 @@ export function raceDetailForScenario(
             racer_name: `仮置き選手${entry.entry_number}`,
           }))
         : readyEntries,
-    weather: {
-      wind_speed_mps: 3,
-      wave_height_cm: 2,
-      water_temperature_c: 14.5,
-    },
-    conditions_provisional: {
-      cancelled: false,
-      stabilizer: true,
-      entry_fixed: false,
+    weather,
+    conditions: {
+      is_cancelled: false,
+      has_stabilizer: true,
+      is_fixed_entry: false,
+      withdrawn_entries: [],
     },
     prediction: {
       prediction_id: predictionId,
-      trifectas: topPredictionTrifectas(5),
-      first_place_probabilities: predictionFixture.data.first_place_probabilities,
+      run_id:
+        predictionId === 'pred_002'
+          ? 'v001_baseline_20261219_010100'
+          : predictionFixture.data.run_id,
+      prediction_at_utc: predictionFixture.data.prediction_at_utc,
+      published_at_utc: predictionFixture.data.published_at_utc,
+      top_trifectas: topPredictionTrifectas(5).map((item) => ({
+        combination: item.combination as [number, number, number],
+        probability: item.probability,
+      })),
     },
     analysis: detailAnalysisForScenario(analysisScenario, predictionId),
-    warnings_provisional: warningsForScenario(scenario),
+    warnings: warningsForScenario(scenario),
   };
 }

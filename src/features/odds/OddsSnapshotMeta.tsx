@@ -28,15 +28,12 @@ export function OddsSnapshotMeta({
       {asOf ? <Timestamp label="参照時刻" value={asOf} /> : null}
       <Timestamp
         label="配信元の更新時刻"
-        value={snapshot?.source_updated_at_utc}
+        value={snapshot?.updated_at_utc}
       />
-      <Timestamp label="取得時刻" value={snapshot?.fetched_at_utc} />
+      <Timestamp label="取得時刻" value={snapshot?.available_at_utc} />
       <Text size="sm">
         締切時オッズ:{' '}
         {snapshot ? (snapshot.is_closing ? 'はい' : 'いいえ') : '—'}
-      </Text>
-      <Text size="xs" c="dimmed">
-        オッズ項目名はフロント側の仮置きであり、API契約ではありません。
       </Text>
     </Stack>
   );

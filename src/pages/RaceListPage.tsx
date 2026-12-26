@@ -1,4 +1,5 @@
-import { Container, Skeleton, Stack, Title } from '@mantine/core';
+import { Anchor, Container, Group, Skeleton, Stack, Title } from '@mantine/core';
+import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router';
@@ -31,13 +32,13 @@ function stadiumParam(stadium: number | null): string {
 
 function stadiumLabel(
   stadium: number | null,
-  stadiums: { stadium_number: number; name: string }[],
+  stadiums: { stadium_number: number; stadium_name: string }[],
 ): string {
   if (stadium === null) {
     return '全場';
   }
   return (
-    stadiums.find((item) => item.stadium_number === stadium)?.name ??
+    stadiums.find((item) => item.stadium_number === stadium)?.stadium_name ??
     (stadium === 24 ? '大村' : String(stadium))
   );
 }
@@ -105,7 +106,12 @@ export function RaceListPage() {
   return (
     <Container py="md">
       <Stack>
-        <Title order={1}>開催一覧</Title>
+        <Group justify="space-between" align="center">
+          <Title order={1}>開催一覧</Title>
+          <Anchor component={Link} to={`/paper?start_date=${date}&end_date=${date}`}>
+            仮想購入履歴
+          </Anchor>
+        </Group>
         <RaceFilters
           date={date}
           stadium={stadium}
@@ -133,6 +139,7 @@ export function RaceListPage() {
         {racesQuery.data ? (
           <RaceList
             races={racesQuery.data.data}
+            stadiums={stadiumsQuery.data?.data ?? []}
             listDate={date}
             listStadium={stadiumQuery}
           />

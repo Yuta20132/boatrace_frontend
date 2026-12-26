@@ -34,6 +34,8 @@ export const readyEvidence: EvidenceItem[] = [
     entry_number: 1,
     value: 6.72,
     unit: 'sec',
+    source_table: 'entry_previews',
+    fetch_id: '900101',
     available_at_utc: '2026-12-19T11:20:00Z',
   },
 ];
@@ -67,6 +69,8 @@ export const pred002Evidence: EvidenceItem[] = [
     entry_number: 1,
     value: 6.7,
     unit: 'sec',
+    source_table: 'entry_previews',
+    fetch_id: '900102',
     available_at_utc: '2026-12-19T11:21:00Z',
   },
 ];

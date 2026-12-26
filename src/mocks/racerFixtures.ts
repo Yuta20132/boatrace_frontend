@@ -27,14 +27,14 @@ function racesEnteredBy(
         continue;
       }
       identity = {
-        racer_name: entry.racer_name,
-        racer_number: entry.racer_number,
+        racer_name: entry.racer_name ?? '',
+        racer_number: entry.racer_number ?? racerNumber,
       };
       races.push({
         race_id: race.race_id,
         meeting_date_provisional: date,
         stadium_number: race.stadium_number,
-        stadium_name: race.stadium_name,
+        stadium_name: race.stadium_number === 24 ? '大村' : '仮置き場',
         race_number: race.race_number,
       });
     }

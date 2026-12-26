@@ -51,10 +51,10 @@ export function AnalysisSection({
           <Title order={4}>予測の要約</Title>
           <Text>{payload.summary}</Text>
           <Title order={4}>確認できた事実</Title>
-          {payload.observations.map((observation) => (
+          {(payload.observations ?? []).map((observation) => (
             <Stack key={observation.text} gap={4}>
               <Text>{observation.text}</Text>
-              {observation.evidence_ids.length > 0 ? (
+              {(observation.evidence_ids ?? []).length > 0 ? (
                 <Button
                   variant="subtle"
                   size="compact-sm"
@@ -68,7 +68,7 @@ export function AnalysisSection({
             </Stack>
           ))}
           <Title order={4}>不足している情報</Title>
-          {payload.limitations.map((item) => (
+          {(payload.limitations ?? []).map((item) => (
             <Text key={item}>{item}</Text>
           ))}
         </>

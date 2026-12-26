@@ -1,13 +1,9 @@
 import { combinationKey } from '../../lib/formatters';
 import type { CombinationProbability } from '../predictions/combinations';
 
-/**
- * Odds item keys are a frontend proposal from the design document.
- * They are provisional until OpenAPI is fixed and are not the API contract.
- */
 export type CombinationOdds = {
   combination: number[] | string;
-  odds: number | null;
+  odds?: number | null;
 };
 
 export function oddsCombinationKey(
@@ -32,4 +28,22 @@ export function joinOdds(
     probability: trifecta.probability,
     odds: oddsByCombination.get(combinationKey(trifecta.combination)) ?? null,
   }));
+}
+
+export function oddsOnlyRows(oddsItems: CombinationOdds[]) {
+  return [...oddsItems]
+    .map((item) => ({
+      combination:
+        typeof item.combination === 'string'
+          ? item.combination.split('-').map(Number)
+          : [...item.combination],
+      probability: null,
+      rank: null,
+      odds: item.odds ?? null,
+    }))
+    .sort((left, right) =>
+      combinationKey(left.combination).localeCompare(
+        combinationKey(right.combination),
+      ),
+    );
 }

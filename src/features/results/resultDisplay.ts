@@ -1,17 +1,22 @@
 import { combinationKey } from '../../lib/formatters';
 import type { RankedCombination } from '../predictions/combinations';
-import type { ProvisionalResultEntry } from './api';
+import type { EntryResult } from './api';
+
+export function parseCombination(value: string): number[] {
+  return value
+    .split('-')
+    .map((part) => Number(part))
+    .filter((part) => Number.isFinite(part));
+}
 
 export function trifectaCombinationsFromFinish(
-  entries: readonly ProvisionalResultEntry[],
+  entries: readonly EntryResult[],
 ): number[][] {
   const ranked = entries
-    .filter((entry) => entry.finish_place_provisional !== null)
+    .filter((entry) => entry.finish_order != null)
     .slice()
     .sort((left, right) => {
-      const placeDiff =
-        (left.finish_place_provisional ?? 0) -
-        (right.finish_place_provisional ?? 0);
+      const placeDiff = (left.finish_order ?? 0) - (right.finish_order ?? 0);
       if (placeDiff !== 0) {
         return placeDiff;
       }
@@ -34,10 +39,8 @@ export function trifectaCombinationsFromFinish(
     if (!next) {
       return;
     }
-    const place = next.finish_place_provisional;
-    const group = ranked.filter(
-      (entry) => entry.finish_place_provisional === place,
-    );
+    const place = next.finish_order;
+    const group = ranked.filter((entry) => entry.finish_order === place);
     if (group.length === 1) {
       fill([...prefix, group[0]!.entry_number], startIndex + 1);
       return;

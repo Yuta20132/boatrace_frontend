@@ -51,7 +51,7 @@ export function RaceFilters({
             { value: 'all', label: '全場' },
             ...stadiums.map((item) => ({
               value: String(item.stadium_number),
-              label: item.name,
+              label: item.stadium_name,
             })),
           ]}
           onChange={(value) => {

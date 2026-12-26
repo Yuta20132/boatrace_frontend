@@ -1,37 +1,33 @@
 import { Group, Text } from '@mantine/core';
 import { formatConditionFlag } from '../../lib/formatters';
-import type { ProvisionalRaceConditions, RaceEntry } from './api';
-import { withdrawnBoatNumbers, withdrawnCondition } from './entryDisplay';
+import type { RaceConditions as RaceConditionsData } from './api';
+
+type RaceConditionsView = Partial<RaceConditionsData>;
 
 type RaceConditionsProps = {
-  conditions: ProvisionalRaceConditions | null | undefined;
-  entries: RaceEntry[];
+  conditions: RaceConditionsView | null | undefined;
 };
 
-function withdrawnLabel(entries: RaceEntry[]): string {
-  const flag = withdrawnCondition(entries);
-  if (flag === null) {
+function withdrawnLabel(conditions: RaceConditionsView | null | undefined): string {
+  if (!conditions || conditions.withdrawn_entries === undefined) {
     return '未取得';
   }
-  if (flag === false) {
+  if (conditions.withdrawn_entries.length === 0) {
     return 'なし';
   }
-  return withdrawnBoatNumbers(entries)
+  return [...conditions.withdrawn_entries]
+    .sort((left, right) => left - right)
     .map((entryNumber) => `${entryNumber}号艇`)
     .join('、');
 }
 
-export function RaceConditions({ conditions, entries }: RaceConditionsProps) {
-  const cancelled = conditions?.cancelled;
-  const stabilizer = conditions?.stabilizer;
-  const entryFixed = conditions?.entry_fixed;
-
+export function RaceConditions({ conditions }: RaceConditionsProps) {
   return (
     <Group gap="lg" aria-label="開催条件">
-      <Text>中止 {formatConditionFlag(cancelled)}</Text>
-      <Text>欠場 {withdrawnLabel(entries)}</Text>
-      <Text>安定板 {formatConditionFlag(stabilizer)}</Text>
-      <Text>進入固定 {formatConditionFlag(entryFixed)}</Text>
+      <Text>中止 {formatConditionFlag(conditions?.is_cancelled)}</Text>
+      <Text>欠場 {withdrawnLabel(conditions)}</Text>
+      <Text>安定板 {formatConditionFlag(conditions?.has_stabilizer)}</Text>
+      <Text>進入固定 {formatConditionFlag(conditions?.is_fixed_entry)}</Text>
     </Group>
   );
 }

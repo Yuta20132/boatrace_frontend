@@ -12,7 +12,6 @@ const entries: RaceEntry[] = [
     exhibition_st: 0.12,
     exhibition_course: 1,
     exhibition_time_sec: 6.72,
-    withdrawn_provisional: false,
   },
   {
     entry_number: 2,
@@ -22,7 +21,6 @@ const entries: RaceEntry[] = [
     exhibition_st: -0.02,
     exhibition_course: 2,
     exhibition_time_sec: 6.8,
-    withdrawn_provisional: false,
   },
   {
     entry_number: 3,
@@ -32,7 +30,6 @@ const entries: RaceEntry[] = [
     exhibition_st: 0,
     exhibition_course: 3,
     exhibition_time_sec: 6.72,
-    withdrawn_provisional: false,
   },
   {
     entry_number: 4,
@@ -42,7 +39,6 @@ const entries: RaceEntry[] = [
     exhibition_st: null,
     exhibition_course: null,
     exhibition_time_sec: 6.75,
-    withdrawn_provisional: false,
   },
   {
     entry_number: 5,
@@ -52,7 +48,6 @@ const entries: RaceEntry[] = [
     exhibition_st: 0.14,
     exhibition_course: 5,
     exhibition_time_sec: 6.81,
-    withdrawn_provisional: false,
   },
   {
     entry_number: 6,
@@ -62,7 +57,6 @@ const entries: RaceEntry[] = [
     exhibition_st: 0.11,
     exhibition_course: 6,
     exhibition_time_sec: 6.79,
-    withdrawn_provisional: false,
   },
 ];
 
@@ -107,13 +101,18 @@ export const Withdrawn: Story = {
       entry.entry_number === 4
         ? {
             ...entry,
-            withdrawn_provisional: true,
             exhibition_st: null,
             exhibition_course: null,
             exhibition_time_sec: null,
           }
         : entry,
     ),
+    conditions: {
+      is_cancelled: false,
+      has_stabilizer: true,
+      is_fixed_entry: true,
+      withdrawn_entries: [4],
+    },
     firstPlaceProbabilities: [0.52, 0.15, 0.18, 0.08, 0.04, 0.03],
   },
 };

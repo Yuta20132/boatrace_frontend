@@ -13,6 +13,7 @@ type Story = StoryObj<typeof meta>;
 export const Pending: Story = {
   args: {
     result: {
+      race_id: '48201',
       status: 'pending',
       entries: [],
       payouts: [],
@@ -25,46 +26,18 @@ export const Pending: Story = {
 export const Confirmed: Story = {
   args: {
     result: {
+      race_id: '48201',
       status: 'confirmed',
+      winning_technique: '逃げ',
       entries: [
-        {
-          entry_number: 1,
-          finish_place_provisional: 1,
-          race_st_provisional: 0.12,
-          winning_move_provisional: '逃げ',
-        },
-        {
-          entry_number: 3,
-          finish_place_provisional: 2,
-          race_st_provisional: 0.14,
-          winning_move_provisional: null,
-        },
-        {
-          entry_number: 2,
-          finish_place_provisional: 3,
-          race_st_provisional: 0.15,
-          winning_move_provisional: null,
-        },
-        {
-          entry_number: 4,
-          finish_place_provisional: 4,
-          race_st_provisional: 0.16,
-          winning_move_provisional: null,
-        },
-        {
-          entry_number: 5,
-          finish_place_provisional: 5,
-          race_st_provisional: 0.17,
-          winning_move_provisional: null,
-        },
-        {
-          entry_number: 6,
-          finish_place_provisional: 6,
-          race_st_provisional: 0.18,
-          winning_move_provisional: null,
-        },
+        { entry_number: 1, finish_order: 1, start_timing: 0.12 },
+        { entry_number: 3, finish_order: 2, start_timing: 0.14 },
+        { entry_number: 2, finish_order: 3, start_timing: 0.15 },
+        { entry_number: 4, finish_order: 4, start_timing: 0.16 },
+        { entry_number: 5, finish_order: 5, start_timing: 0.17 },
+        { entry_number: 6, finish_order: 6, start_timing: 0.18 },
       ],
-      payouts: [{ combination_provisional: [1, 3, 2], amount_provisional: 2980 }],
+      payouts: [{ bet_type: 'trifecta', combination: '1-3-2', payout_yen: 2980 }],
       refund_entries: [],
     },
     rankedTrifectas: null,

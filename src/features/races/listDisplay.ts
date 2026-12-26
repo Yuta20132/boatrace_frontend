@@ -17,21 +17,28 @@ export function predictionStatusLabel(status: string): string {
   return status;
 }
 
-/**
- * A list-row result-confirmed key is not in the frontend design document.
- * After the deadline, an unconfirmed meeting is shown as 結果待ち from
- * closing_at_utc and race_status. This derivation is not the API contract.
- */
 export function raceStatusLabel(
-  race: Pick<RaceSummary, 'race_status' | 'closing_at_utc'>,
+  race: Pick<RaceSummary, 'race_status' | 'closed_at_utc'>,
   nowMs: number = Date.now(),
 ): string {
-  if (race.race_status === '中止' || race.race_status === '確定') {
-    return race.race_status;
+  if (race.race_status === 'cancelled') {
+    return '中止';
   }
-  const closingMs = Date.parse(race.closing_at_utc);
+  if (race.race_status === 'finished') {
+    return '確定';
+  }
+  if (race.race_status === 'closed') {
+    return '結果待ち';
+  }
+  const closingMs = Date.parse(race.closed_at_utc);
   if (Number.isFinite(closingMs) && nowMs >= closingMs) {
     return '結果待ち';
+  }
+  if (race.race_status === 'scheduled') {
+    return '予定';
+  }
+  if (race.race_status === 'open') {
+    return '開催中';
   }
   return race.race_status;
 }
@@ -39,7 +46,7 @@ export function raceStatusLabel(
 export function sortRacesForList(races: RaceSummary[]): RaceSummary[] {
   return [...races].sort((left, right) => {
     const closingDiff =
-      Date.parse(left.closing_at_utc) - Date.parse(right.closing_at_utc);
+      Date.parse(left.closed_at_utc) - Date.parse(right.closed_at_utc);
     if (closingDiff !== 0) {
       return closingDiff;
     }
@@ -48,4 +55,14 @@ export function sortRacesForList(races: RaceSummary[]): RaceSummary[] {
     }
     return left.race_number - right.race_number;
   });
+}
+
+export function stadiumNameFor(
+  stadiumNumber: number,
+  stadiums: { stadium_number: number; stadium_name: string }[],
+): string {
+  return (
+    stadiums.find((item) => item.stadium_number === stadiumNumber)
+      ?.stadium_name ?? String(stadiumNumber)
+  );
 }

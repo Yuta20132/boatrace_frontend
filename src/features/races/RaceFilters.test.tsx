@@ -11,7 +11,7 @@ describe('RaceFilters', () => {
         date="2026-12-19"
         stadium={24}
         stadiumName="大村"
-        stadiums={[{ stadium_number: 24, name: '大村' }]}
+        stadiums={[{ stadium_number: 24, stadium_name: '大村' }]}
         updatedAtUtc="2026-12-19T11:36:00Z"
         onDateChange={() => undefined}
         onStadiumChange={() => undefined}
@@ -36,7 +36,7 @@ describe('RaceFilters', () => {
         date="2026-12-19"
         stadium={24}
         stadiumName="大村"
-        stadiums={[{ stadium_number: 24, name: '大村' }]}
+        stadiums={[{ stadium_number: 24, stadium_name: '大村' }]}
         updatedAtUtc="2026-12-19T11:36:00Z"
         onDateChange={onDateChange}
         onStadiumChange={() => undefined}

@@ -59,7 +59,11 @@ export function EvidenceDrawer({
               const evidence = item.evidence;
               return (
                 <Stack key={evidence.evidence_id} gap={4}>
-                  <BoatBadge entryNumber={evidence.entry_number} />
+                  {evidence.entry_number == null ? (
+                    <Text>—</Text>
+                  ) : (
+                    <BoatBadge entryNumber={evidence.entry_number} />
+                  )}
                   <Text>
                     値 {formatEvidenceValue(evidence.value)}
                     {evidence.unit ? ` ${evidence.unit}` : ''}

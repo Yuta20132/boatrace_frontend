@@ -2,20 +2,27 @@ import { Table, Text } from '@mantine/core';
 import { Link, useSearchParams } from 'react-router';
 import { rememberListScroll } from '../../lib/listNavigation';
 import { formatJapanTime } from '../../lib/datetime';
-import type { RaceSummary } from './api';
+import type { RaceSummary, Stadium } from './api';
 import {
   predictionStatusLabel,
   raceStatusLabel,
   sortRacesForList,
+  stadiumNameFor,
 } from './listDisplay';
 
 type RaceListProps = {
   races: RaceSummary[];
+  stadiums: Stadium[];
   listDate: string;
   listStadium: string;
 };
 
-export function RaceList({ races, listDate, listStadium }: RaceListProps) {
+export function RaceList({
+  races,
+  stadiums,
+  listDate,
+  listStadium,
+}: RaceListProps) {
   const [searchParams] = useSearchParams();
   const scenario = searchParams.get('scenario');
   const sorted = sortRacesForList(races);
@@ -47,7 +54,9 @@ export function RaceList({ races, listDate, listStadium }: RaceListProps) {
           }
           return (
             <Table.Tr key={race.race_id} tabIndex={0}>
-              <Table.Td>{race.stadium_name}</Table.Td>
+              <Table.Td>
+                {stadiumNameFor(race.stadium_number, stadiums)}
+              </Table.Td>
               <Table.Td>
                 <Link
                   to={`/races/${race.race_id}?${params.toString()}`}
@@ -61,7 +70,7 @@ export function RaceList({ races, listDate, listStadium }: RaceListProps) {
                   {race.race_number}R
                 </Link>
               </Table.Td>
-              <Table.Td>{formatJapanTime(race.closing_at_utc)}</Table.Td>
+              <Table.Td>{formatJapanTime(race.closed_at_utc)}</Table.Td>
               <Table.Td>{raceStatusLabel(race)}</Table.Td>
               <Table.Td>{predictionStatusLabel(race.prediction_status)}</Table.Td>
             </Table.Tr>

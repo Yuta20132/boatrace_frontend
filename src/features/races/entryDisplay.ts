@@ -1,4 +1,4 @@
-import type { RaceEntry } from './api';
+import type { RaceConditions, RaceEntry } from './api';
 
 export const BOAT_NUMBERS = [1, 2, 3, 4, 5, 6] as const;
 
@@ -16,8 +16,19 @@ export function rowsForSixBoats(entries: readonly RaceEntry[]): EntryRow[] {
   }));
 }
 
-export function isWithdrawn(entry: RaceEntry | null): boolean {
-  return entry?.withdrawn_provisional === true;
+export function withdrawnBoatNumbers(
+  conditions: RaceConditions | null | undefined,
+): number[] {
+  return [...(conditions?.withdrawn_entries ?? [])].sort(
+    (left, right) => left - right,
+  );
+}
+
+export function isWithdrawn(
+  entryNumber: number,
+  conditions: RaceConditions | null | undefined,
+): boolean {
+  return withdrawnBoatNumbers(conditions).includes(entryNumber);
 }
 
 export function firstPlaceProbabilityForBoat(
@@ -48,24 +59,11 @@ export function fastestExhibitionBoats(
   );
 }
 
-export function withdrawnBoatNumbers(entries: readonly RaceEntry[]): number[] {
-  return entries
-    .filter((entry) => entry.withdrawn_provisional === true)
-    .map((entry) => entry.entry_number)
-    .sort((left, right) => left - right);
-}
-
 export function withdrawnCondition(
-  entries: readonly RaceEntry[],
+  conditions: RaceConditions | null | undefined,
 ): boolean | null {
-  if (entries.length === 0) {
+  if (!conditions || conditions.withdrawn_entries === undefined) {
     return null;
   }
-  if (entries.some((entry) => entry.withdrawn_provisional === undefined)) {
-    return null;
-  }
-  if (entries.some((entry) => entry.withdrawn_provisional === null)) {
-    return null;
-  }
-  return entries.some((entry) => entry.withdrawn_provisional === true);
+  return conditions.withdrawn_entries.length > 0;
 }

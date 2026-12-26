@@ -8,7 +8,7 @@ import {
   formatMissing,
   formatProbability,
 } from '../../lib/formatters';
-import type { RaceEntry } from './api';
+import type { RaceConditions, RaceEntry } from './api';
 import {
   fastestExhibitionBoats,
   firstPlaceProbabilityForBoat,
@@ -28,18 +28,19 @@ function racerPageTo(racerNumber: string, scenario: string | null): string {
 
 type EntryTableProps = {
   entries: RaceEntry[];
+  conditions?: RaceConditions | null;
   firstPlaceProbabilities: number[] | null;
 };
 
 export function EntryTable({
   entries,
+  conditions = null,
   firstPlaceProbabilities,
 }: EntryTableProps) {
   const rows = rowsForSixBoats(entries);
   const fastestBoats = fastestExhibitionBoats(rows);
   const [searchParams] = useSearchParams();
   const scenario = searchParams.get('scenario');
-
   return (
     <Table.ScrollContainer minWidth={640} type="native" className={styles.scroll}>
       <Table
@@ -63,24 +64,34 @@ export function EntryTable({
         <Table.Tbody>
           {rows.map((row) => {
             const entry = row.entry;
-            const withdrawn = isWithdrawn(entry);
+            const withdrawn = isWithdrawn(row.entry_number, conditions);
             const unpublished = entry === null;
             const fastest = fastestBoats.has(row.entry_number);
+            const racerName = entry?.racer_name ?? null;
+            const racerNumber = entry?.racer_number ?? null;
 
             return (
               <Table.Tr key={row.entry_number}>
                 <Table.Td className={styles.sticky}>
                   <BoatBadge entryNumber={row.entry_number} />{' '}
-                  {entry ? (
+                  {entry && racerName ? (
                     <Text span>
-                      <Link to={racerPageTo(entry.racer_number, scenario)}>
-                        {entry.racer_name}
-                      </Link>
-                      {' ('}
-                      <Link to={racerPageTo(entry.racer_number, scenario)}>
-                        {entry.racer_number}
-                      </Link>
-                      {')'}
+                      {racerNumber ? (
+                        <Link to={racerPageTo(racerNumber, scenario)}>
+                          {racerName}
+                        </Link>
+                      ) : (
+                        racerName
+                      )}
+                      {racerNumber ? (
+                        <>
+                          {' ('}
+                          <Link to={racerPageTo(racerNumber, scenario)}>
+                            {racerNumber}
+                          </Link>
+                          {')'}
+                        </>
+                      ) : null}
                     </Text>
                   ) : (
                     <Text span>—</Text>

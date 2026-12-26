@@ -11,19 +11,22 @@ import { EvidenceDrawer } from '../features/analysis/EvidenceDrawer';
 import { useAnalysis } from '../features/analysis/useAnalysis';
 import { useEvidence } from '../features/analysis/useEvidence';
 import { fetchOdds } from '../features/odds/api';
-import { joinOdds } from '../features/odds/joinOdds';
+import { joinOdds, oddsOnlyRows } from '../features/odds/joinOdds';
 import { OddsSnapshotMeta } from '../features/odds/OddsSnapshotMeta';
+import { fetchPaperPredictions } from '../features/paper/api';
+import { PaperComparison } from '../features/paper/PaperComparison';
 import { fetchPrediction } from '../features/predictions/api';
 import { assignPredictionRanks } from '../features/predictions/combinations';
 import { TopCombinations } from '../features/predictions/TopCombinations';
 import { TrifectaTable } from '../features/predictions/TrifectaTable';
-import { fetchRaceDetail } from '../features/races/api';
+import { fetchRaceDetail, fetchStadiums } from '../features/races/api';
 import { AsOfControls } from '../features/races/AsOfControls';
 import { EntryTable } from '../features/races/EntryTable';
 import { RaceConditions } from '../features/races/RaceConditions';
 import { RaceHeader } from '../features/races/RaceHeader';
 import { WeatherSummary } from '../features/races/WeatherSummary';
 import { withdrawnBoatNumbers } from '../features/races/entryDisplay';
+import { raceStatusLabel, stadiumNameFor } from '../features/races/listDisplay';
 import { unavailablePredictionReason } from '../features/races/unavailableReason';
 import { useRaceLiveUpdates } from '../features/races/useRaceLiveUpdates';
 import { fetchRaceResult } from '../features/results/api';
@@ -38,7 +41,7 @@ import {
 import { useTabHidden } from '../lib/useTabHidden';
 import styles from './RaceDetailPage.module.css';
 
-const tabs = ['overview', 'trifectas', 'result'] as const;
+const tabs = ['overview', 'trifectas', 'result', 'paper'] as const;
 
 function lastFetchedAtUtc(updatedAt: number): string | null {
   return updatedAt ? new Date(updatedAt).toISOString() : null;
@@ -65,6 +68,11 @@ export function RaceDetailPage() {
       searchParams.get('stadium') ?? readListContext()?.stadium ?? '24',
   };
 
+  const stadiumsQuery = useQuery({
+    queryKey: ['stadiums'],
+    queryFn: ({ signal }) => fetchStadiums(signal),
+  });
+
   const detailQuery = useQuery({
     queryKey: [...keys.detail(raceId, asOf), scenario],
     queryFn: ({ signal }) => fetchRaceDetail(raceId, asOf, signal),
@@ -75,8 +83,8 @@ export function RaceDetailPage() {
         asOf,
         tabHidden,
         screenActive: true,
-        closingAtUtc: data?.closing_at_utc,
-        predictionStatus: data?.prediction_status ?? null,
+        closingAtUtc: data?.race.closed_at_utc,
+        predictionStatus: data?.race.prediction_status ?? null,
       })
         ? READY_DETAIL_REFETCH_INTERVAL_MS
         : false;
@@ -84,13 +92,14 @@ export function RaceDetailPage() {
     refetchIntervalInBackground: false,
   });
 
-  const predictionId = detailQuery.data?.data.prediction_id ?? null;
-  const predictionStatus = detailQuery.data?.data.prediction_status ?? null;
+  const race = detailQuery.data?.data.race ?? null;
+  const predictionId = detailQuery.data?.data.prediction?.prediction_id ?? null;
+  const predictionStatus = race?.prediction_status ?? null;
 
   useRaceLiveUpdates({
     raceId,
     asOf,
-    closingAtUtc: detailQuery.data?.data.closing_at_utc ?? null,
+    closingAtUtc: race?.closed_at_utc ?? null,
     predictionStatus,
     predictionId,
     scenario,
@@ -113,18 +122,23 @@ export function RaceDetailPage() {
     enabled: Boolean(raceId) && tab === 'result' && !asOf,
   });
 
-  const predictionAtUtc = predictionQuery.data?.data.prediction_at_utc ?? null;
+  const paperQuery = useQuery({
+    queryKey: [...keys.paper(raceId, asOf), scenario],
+    queryFn: ({ signal }) => fetchPaperPredictions(raceId, asOf, signal),
+    enabled: Boolean(raceId) && tab === 'paper',
+  });
+
+  const predictionAtUtc =
+    predictionQuery.data?.data.prediction_at_utc ??
+    detailQuery.data?.data.prediction?.prediction_at_utc ??
+    null;
   const viewingPredictionOdds =
     !asOf && oddsView === 'prediction' && Boolean(predictionAtUtc);
-  const oddsPredictionAtUtc = viewingPredictionOdds ? predictionAtUtc : null;
+  const oddsAsOf = viewingPredictionOdds ? predictionAtUtc : asOf;
 
   const oddsQuery = useQuery({
-    queryKey: [
-      ...keys.odds(raceId, asOf, oddsPredictionAtUtc),
-      scenario,
-    ],
-    queryFn: ({ signal }) =>
-      fetchOdds(raceId, asOf, oddsPredictionAtUtc, signal),
+    queryKey: [...keys.odds(raceId, oddsAsOf), scenario],
+    queryFn: ({ signal }) => fetchOdds(raceId, oddsAsOf, signal),
     enabled: tab === 'trifectas',
   });
 
@@ -136,7 +150,7 @@ export function RaceDetailPage() {
     predictionPublished,
     predictionInvalid,
     asOf,
-    closingAtUtc: detailQuery.data?.data.closing_at_utc ?? null,
+    closingAtUtc: race?.closed_at_utc ?? null,
     detailAnalysisStatus: detailQuery.data?.data.analysis?.status ?? null,
     scenario,
   });
@@ -161,24 +175,26 @@ export function RaceDetailPage() {
 
   const backTo = listHref(listContext, todayInJapan());
   const detail = detailQuery.data?.data ?? null;
-  const showPrediction = detail?.prediction_status === 'ready';
+  const showPrediction = detail?.race.prediction_status === 'ready';
   const trifectas = showPrediction
-    ? (predictionQuery.data?.data.trifectas ?? detail?.prediction?.trifectas ?? [])
+    ? (predictionQuery.data?.data.trifectas ??
+      detail?.prediction?.top_trifectas ??
+      [])
     : [];
   const rankedTrifectas = assignPredictionRanks(trifectas);
-  const joined = joinOdds(
-    rankedTrifectas,
-    oddsQuery.data?.data.items ?? [],
-  ).map((row, index) => ({
-    ...row,
-    rank: rankedTrifectas[index]?.rank ?? index + 1,
-  }));
+  const oddsItems = oddsQuery.data?.data.trifectas ?? [];
+  const joined = showPrediction
+    ? joinOdds(rankedTrifectas, oddsItems).map((row, index) => ({
+        ...row,
+        rank: rankedTrifectas[index]?.rank ?? index + 1,
+      }))
+    : oddsOnlyRows(oddsItems);
   const firstPlaceProbabilities = showPrediction
-    ? (predictionQuery.data?.data.first_place_probabilities ??
-      detail?.prediction?.first_place_probabilities ??
-      null)
+    ? (predictionQuery.data?.data.first_place_probabilities ?? null)
     : null;
-  const withdrawnBoats = detail ? withdrawnBoatNumbers(detail.entries) : [];
+  const withdrawnBoats = detail
+    ? withdrawnBoatNumbers(detail.conditions)
+    : [];
   const allCombinationsParams = new URLSearchParams(searchParams);
   allCombinationsParams.set('tab', 'trifectas');
   const allCombinationsTo = `/races/${raceId}?${allCombinationsParams.toString()}`;
@@ -193,6 +209,9 @@ export function RaceDetailPage() {
     : viewingPredictionOdds
       ? '予測時点の倍率で並べ替え'
       : '最新倍率で並べ替え';
+  const stadiumName = race
+    ? stadiumNameFor(race.stadium_number, stadiumsQuery.data?.data ?? [])
+    : '';
 
   return (
     <Container py="md" size="xl" className={styles.page}>
@@ -222,14 +241,19 @@ export function RaceDetailPage() {
             onRetry={() => void detailQuery.refetch()}
           />
         ) : null}
-        {detail ? (
+        {detail && race ? (
           <>
             <div className={styles.header}>
               <RaceHeader
-                stadiumName={detail.stadium_name}
-                raceNumber={detail.race_number}
-                closingAtUtc={detail.closing_at_utc}
-                raceStatus={detail.race_status}
+                stadiumName={
+                  stadiumName === String(race.stadium_number) &&
+                  race.stadium_number === 24
+                    ? '大村'
+                    : stadiumName
+                }
+                raceNumber={race.race_number}
+                closingAtUtc={race.closed_at_utc}
+                raceStatus={raceStatusLabel(race)}
                 asOf={asOf}
                 updatedAtUtc={lastFetchedAtUtc(detailQuery.dataUpdatedAt)}
               />
@@ -256,7 +280,7 @@ export function RaceDetailPage() {
                 onRetry={() => void detailQuery.refetch()}
               />
             ) : null}
-            {detail.conditions_provisional?.cancelled === true ? (
+            {detail.conditions.is_cancelled === true ? (
               <Alert color="red">このレースは中止です。</Alert>
             ) : null}
             {withdrawnBoats.length > 0 ? (
@@ -265,10 +289,10 @@ export function RaceDetailPage() {
                 が欠場です。
               </Alert>
             ) : null}
-            {detail.prediction_status === 'pending' ? (
+            {race.prediction_status === 'pending' ? (
               <Alert>予測待ち</Alert>
             ) : null}
-            {detail.prediction_status === 'unavailable' ? (
+            {race.prediction_status === 'unavailable' ? (
               <Alert color="yellow">{unavailablePredictionReason(detail)}</Alert>
             ) : null}
             <Tabs
@@ -283,17 +307,16 @@ export function RaceDetailPage() {
                 <Tabs.Tab value="overview">概要</Tabs.Tab>
                 <Tabs.Tab value="trifectas">全組番・オッズ</Tabs.Tab>
                 <Tabs.Tab value="result">確定結果</Tabs.Tab>
+                <Tabs.Tab value="paper">仮想購入</Tabs.Tab>
               </Tabs.List>
               <Tabs.Panel value="overview" pt="md">
                 <div className={styles.overview}>
                   <Stack className={styles.main}>
                     <WeatherSummary weather={detail.weather} />
-                    <RaceConditions
-                      conditions={detail.conditions_provisional}
-                      entries={detail.entries}
-                    />
+                    <RaceConditions conditions={detail.conditions} />
                     <EntryTable
                       entries={detail.entries}
+                      conditions={detail.conditions}
                       firstPlaceProbabilities={firstPlaceProbabilities}
                     />
                   </Stack>
@@ -322,7 +345,7 @@ export function RaceDetailPage() {
                           />
                         </>
                       )
-                    ) : detail.prediction_status === 'pending' ? (
+                    ) : race.prediction_status === 'pending' ? (
                       <Text>予測待ちのため上位組番はありません</Text>
                     ) : (
                       <Text>予測を表示できません</Text>
@@ -357,7 +380,7 @@ export function RaceDetailPage() {
                           trigger: HTMLButtonElement,
                         ) => {
                           evidenceTriggerRef.current = trigger;
-                          setSelectedEvidenceIds(observation.evidence_ids);
+                          setSelectedEvidenceIds(observation.evidence_ids ?? []);
                           setEvidenceOpened(true);
                         }}
                       />
@@ -366,21 +389,21 @@ export function RaceDetailPage() {
                 </div>
               </Tabs.Panel>
               <Tabs.Panel value="trifectas" pt="md">
-                {!showPrediction ? (
-                  <Text>
-                    {detail.prediction_status === 'pending'
-                      ? '予測待ちのため全組番はありません'
-                      : '予測を表示できません'}
-                  </Text>
-                ) : predictionQuery.isPending && !predictionQuery.data ? (
+                {showPrediction && predictionQuery.isPending && !predictionQuery.data ? (
                   <Skeleton height={240} />
-                ) : predictionQuery.isError && !predictionQuery.data ? (
+                ) : showPrediction && predictionQuery.isError && !predictionQuery.data ? (
                   <FetchError
                     error={predictionQuery.error}
                     onRetry={() => void predictionQuery.refetch()}
                   />
                 ) : (
                   <Stack>
+                    {race.prediction_status === 'pending' ? (
+                      <Text>予測待ちのため確率はありません。オッズは表示します。</Text>
+                    ) : null}
+                    {race.prediction_status === 'unavailable' ? (
+                      <Text>予測を表示できません。オッズは表示します。</Text>
+                    ) : null}
                     {predictionQuery.isError ? (
                       <StaleUpdateNotice
                         lastFetchedAtUtc={lastFetchedAtUtc(
@@ -411,7 +434,7 @@ export function RaceDetailPage() {
                     <OddsSnapshotMeta
                       snapshot={oddsQuery.data?.data ?? null}
                       asOf={asOf}
-                      predictionAtUtc={oddsPredictionAtUtc}
+                      predictionAtUtc={viewingPredictionOdds ? predictionAtUtc : null}
                     />
                     {oddsQuery.isError && !oddsQuery.data ? (
                       <FetchError
@@ -427,15 +450,19 @@ export function RaceDetailPage() {
                         onRetry={() => void oddsQuery.refetch()}
                       />
                     ) : null}
-                    <TrifectaTable
-                      key={raceId}
-                      raceId={raceId}
-                      rows={joined}
-                      oddsPending={oddsQuery.isPending && !oddsQuery.data}
-                      oddsUnavailable={oddsQuery.isError && !oddsQuery.data}
-                      oddsSortLabel={oddsSortLabel}
-                      oddsColumnHeading={oddsColumnHeading}
-                    />
+                    {oddsQuery.isPending && !oddsQuery.data && !showPrediction ? (
+                      <Skeleton height={240} />
+                    ) : (
+                      <TrifectaTable
+                        key={raceId}
+                        raceId={raceId}
+                        rows={joined}
+                        oddsPending={oddsQuery.isPending && !oddsQuery.data}
+                        oddsUnavailable={oddsQuery.isError && !oddsQuery.data}
+                        oddsSortLabel={oddsSortLabel}
+                        oddsColumnHeading={oddsColumnHeading}
+                      />
+                    )}
                   </Stack>
                 )}
               </Tabs.Panel>
@@ -470,6 +497,18 @@ export function RaceDetailPage() {
                   </>
                 )}
               </Tabs.Panel>
+              <Tabs.Panel value="paper" pt="md">
+                {paperQuery.isPending && !paperQuery.data ? (
+                  <Skeleton height={160} />
+                ) : paperQuery.isError && !paperQuery.data ? (
+                  <FetchError
+                    error={paperQuery.error}
+                    onRetry={() => void paperQuery.refetch()}
+                  />
+                ) : (
+                  <PaperComparison items={paperQuery.data?.data ?? []} />
+                )}
+              </Tabs.Panel>
             </Tabs>
             <EvidenceDrawer
               opened={evidenceOpened}
@@ -478,7 +517,7 @@ export function RaceDetailPage() {
                 evidenceTriggerRef.current?.focus();
               }}
               evidenceIds={selectedEvidenceIds}
-              evidenceList={evidenceQuery.data?.data ?? null}
+              evidenceList={evidenceQuery.data?.data.items ?? null}
               loading={evidenceQuery.isPending && evidenceOpened}
               failed={evidenceQuery.isError}
               onRetry={() => {

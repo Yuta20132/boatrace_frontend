@@ -27,28 +27,33 @@ export function applyAsOfToDetail(
     return detail;
   }
 
-  if (detail.prediction_status === 'unavailable') {
+  if (detail.race.prediction_status === 'unavailable') {
     return detail;
   }
 
-  if (!predictionPublishedBy(asOf) || detail.prediction_status === 'pending') {
-    if (detail.prediction_status === 'pending' && !detail.prediction_id) {
+  if (
+    !predictionPublishedBy(asOf) ||
+    detail.race.prediction_status === 'pending'
+  ) {
+    if (
+      detail.race.prediction_status === 'pending' &&
+      !detail.prediction
+    ) {
       return detail;
     }
     return {
       ...detail,
-      prediction_id: null,
-      prediction_status: 'pending',
+      race: { ...detail.race, prediction_status: 'pending' },
       prediction: null,
       analysis: null,
     };
   }
 
-  if (!commentaryPublishedBy(asOf) && detail.prediction_id) {
+  if (!commentaryPublishedBy(asOf) && detail.prediction) {
     return {
       ...detail,
       analysis: {
-        prediction_id: detail.prediction_id,
+        prediction_id: detail.prediction.prediction_id,
         status: 'running',
         payload: null,
       },

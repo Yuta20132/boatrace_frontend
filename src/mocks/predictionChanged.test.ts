@@ -18,16 +18,16 @@ describe('prediction_changed mock', () => {
     vi.setSystemTime(new Date('2026-12-21T00:00:00Z'));
     touchPredictionChangedVisit();
     expect(currentPredictionChangedId()).toBe('pred_001');
-    expect(raceDetailForScenario('prediction_changed').prediction_id).toBe(
-      'pred_001',
-    );
+    expect(
+      raceDetailForScenario('prediction_changed').prediction?.prediction_id,
+    ).toBe('pred_001');
 
     vi.setSystemTime(
       new Date(Date.now() + PREDICTION_CHANGED_SWITCH_AFTER_MS),
     );
     expect(currentPredictionChangedId()).toBe('pred_002');
-    expect(raceDetailForScenario('prediction_changed').prediction_id).toBe(
-      'pred_002',
-    );
+    expect(
+      raceDetailForScenario('prediction_changed').prediction?.prediction_id,
+    ).toBe('pred_002');
   });
 });
