@@ -9,32 +9,32 @@ describe('mockRacerByNumber', () => {
 
     expect(racer?.racer_name).toBe('山田太郎');
     expect(racer?.racer_number).toBe('4001');
-    expect(racer?.races_provisional).toEqual(
+    expect(racer?.races).toEqual(
       expect.arrayContaining([
         {
           race_id: '48201',
-          meeting_date_provisional: '2026-12-19',
+          race_date: '2026-12-19',
           stadium_number: 24,
           stadium_name: '大村',
           race_number: 12,
         },
         {
           race_id: '48200',
-          meeting_date_provisional: '2026-12-20',
+          race_date: '2026-12-20',
           stadium_number: 24,
           stadium_name: '大村',
           race_number: 11,
         },
         {
           race_id: '48201',
-          meeting_date_provisional: '2026-12-20',
+          race_date: '2026-12-20',
           stadium_number: 24,
           stadium_name: '大村',
           race_number: 12,
         },
         {
           race_id: '48199',
-          meeting_date_provisional: '2026-12-19',
+          race_date: '2026-12-19',
           stadium_number: 24,
           stadium_name: '大村',
           race_number: 10,
@@ -42,7 +42,7 @@ describe('mockRacerByNumber', () => {
       ]),
     );
     expect(
-      racer?.races_provisional.every((race) => race.stadium_number === 24),
+      racer?.races.every((race) => race.stadium_number === 24),
     ).toBe(true);
   });
 

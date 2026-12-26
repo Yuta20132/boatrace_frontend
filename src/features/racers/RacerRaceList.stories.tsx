@@ -23,21 +23,21 @@ export const EnteredRaces: Story = {
     races: [
       {
         race_id: '48201',
-        meeting_date_provisional: '2026-12-19',
+        race_date: '2026-12-19',
         stadium_number: 24,
         stadium_name: '大村',
         race_number: 12,
       },
       {
         race_id: '48200',
-        meeting_date_provisional: '2026-12-20',
+        race_date: '2026-12-20',
         stadium_number: 24,
         stadium_name: '大村',
         race_number: 11,
       },
       {
         race_id: '48201',
-        meeting_date_provisional: '2026-12-20',
+        race_date: '2026-12-20',
         stadium_number: 24,
         stadium_name: '大村',
         race_number: 12,

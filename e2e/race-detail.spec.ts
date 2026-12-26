@@ -498,6 +498,11 @@ test('shows a confirmed latest result other than the tie scenario', async ({
   await expect(page.getByLabel('的中組番')).toContainText('1-3-2');
   await expect(page.getByText('2980円')).toBeVisible();
   await expect(page.getByText('返還なし')).toBeVisible();
+  const results = page.getByRole('table', { name: '着順' });
+  await expect(results.getByText('1:48.6')).toBeVisible();
+  await results.getByRole('link', { name: '4001' }).click();
+  await expect(page.getByRole('heading', { name: '山田太郎' })).toBeVisible();
+  await expect(page.getByRole('table', { name: '出走したレース' })).toBeVisible();
 });
 
 test('does not mix delayed pred_001 commentary after prediction_changed', async ({

@@ -46,7 +46,7 @@ VITE_USE_MOCKS=true npm run dev
 - 全場: `/races?date=2026-12-19&stadium=all`
 - 選手（出走表の選手名または登録番号から）: `/racers/4001`
 
-選手ページは設計書に無い画面です。表示は選手名、登録番号、その選手が出走したレースだけです。モックの `GET /api/v1/racers/{racer_number}` と `races_provisional`、`meeting_date_provisional` は仮置きであり、API契約ではありません。レース一覧は既存の架空出走表から組み立てます。
+選手ページは `GET /api/v1/racers/{racer_number}` から選手名、登録番号、公開済みの出走レース一覧を取得します。
 
 中止・欠場・安定板・進入固定のモック項目名は設計書に無いため仮置きです。オッズの `combination`、`odds`、`source_updated_at_utc`、取得時刻、`is_closing` もフロント側の提案であり、API契約ではありません。解説と根拠の応答形も、欠けている設計書では未確定のため仮置きです。確定結果の `status`、`entries`、`payouts`、`refund_entries` はフロント側の提案で、着順・本番ST・決まり手・払戻の項目名も仮置きであり、API契約ではありません。モックの締切は 20:40 JST のまま、解説ポーリングを確認できるよう当日または翌日の開いた時刻にしています。過去表示の `historical` だけは設計例の 2026-12-19 20:40 JST を使います。最新表示では `as_of` を送りません。
 
