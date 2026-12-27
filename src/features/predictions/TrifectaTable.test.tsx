@@ -53,3 +53,16 @@ describe('TrifectaTable', () => {
     expect(screen.getByRole('table', { name: '全組番' }).querySelector('[data-combination="2-1-3"]')).toBeNull();
   });
 });
+
+it('sorts unrounded expected returns and keeps missing prices last both ways', () => {
+  renderWithMantine(<TrifectaTable rows={rows} />);
+  const sort = screen.getByRole('button', { name: '期待回収率で並べ替え' });
+  const order = () => within(screen.getByRole('table')).getAllByRole('row').slice(1)
+    .map((row) => row.getAttribute('data-combination'));
+  expect(screen.getByText('250.3%')).toBeVisible();
+  expect(screen.getByText('未算出')).toBeVisible();
+  fireEvent.click(sort);
+  expect(order()).toEqual(['1-3-2', '6-5-4', '2-1-3', '1-2-3']);
+  fireEvent.click(sort);
+  expect(order()).toEqual(['2-1-3', '6-5-4', '1-3-2', '1-2-3']);
+});

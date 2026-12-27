@@ -16,7 +16,7 @@ export type TrifectaRow = {
   odds: number | null;
 };
 
-export type TrifectaSortKey = 'probability' | 'odds';
+export type TrifectaSortKey = 'probability' | 'odds' | 'return';
 export type SortDirection = 'asc' | 'desc';
 
 export function compareBoatDictionary(
@@ -56,51 +56,25 @@ export function assignPredictionRanks(
     }));
 }
 
+export function expectedReturn(row: TrifectaRow) {
+  return row.probability == null || row.odds == null || row.odds <= 0
+    ? null : row.probability * row.odds;
+}
+
 export function sortTrifectaRows(
   rows: TrifectaRow[],
   key: TrifectaSortKey,
   direction: SortDirection,
 ): TrifectaRow[] {
   return [...rows].sort((left, right) => {
-    if (key === 'odds') {
-      const leftMissing = left.odds === null;
-      const rightMissing = right.odds === null;
-      if (leftMissing && rightMissing) {
-        return (left.rank ?? Number.MAX_SAFE_INTEGER) -
-          (right.rank ?? Number.MAX_SAFE_INTEGER);
-      }
-      if (leftMissing) {
-        return 1;
-      }
-      if (rightMissing) {
-        return -1;
-      }
-      if (left.odds !== right.odds) {
-        return direction === 'desc'
-          ? (right.odds ?? 0) - (left.odds ?? 0)
-          : (left.odds ?? 0) - (right.odds ?? 0);
-      }
-      return (left.rank ?? Number.MAX_SAFE_INTEGER) -
-        (right.rank ?? Number.MAX_SAFE_INTEGER);
-    }
-
-    const leftMissing = left.probability === null;
-    const rightMissing = right.probability === null;
-    if (leftMissing && rightMissing) {
-      return compareBoatDictionary(left.combination, right.combination);
-    }
-    if (leftMissing) {
-      return 1;
-    }
-    if (rightMissing) {
-      return -1;
-    }
-    if (left.probability !== right.probability) {
-      return direction === 'desc'
-        ? (right.probability ?? 0) - (left.probability ?? 0)
-        : (left.probability ?? 0) - (right.probability ?? 0);
-    }
-    return compareBoatDictionary(left.combination, right.combination);
+    const a = key === 'return' ? expectedReturn(left) : left[key];
+    const b = key === 'return' ? expectedReturn(right) : right[key];
+    if (a == null && b != null) return 1;
+    if (b == null && a != null) return -1;
+    if (a != null && b != null && a !== b) return direction === 'desc' ? b - a : a - b;
+    return key === 'probability'
+      ? compareBoatDictionary(left.combination, right.combination)
+      : (left.rank ?? Number.MAX_SAFE_INTEGER) - (right.rank ?? Number.MAX_SAFE_INTEGER);
   });
 }
 

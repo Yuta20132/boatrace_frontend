@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { renderWithMantine } from '../../test/render';
@@ -72,6 +72,64 @@ const entries: RaceEntry[] = [
 ];
 
 describe('EntryTable', () => {
+  it('distinguishes zero from unknown rates and pairs only measured ST values', () => {
+    const start = {
+      race_date: '2026-12-18', race_number: 4, entry_number: 1, finish: '2',
+      course: 2, st: 0, st_rank: 1, exhibition_st: -0.02,
+    };
+    renderEntryTable(
+      <EntryTable entries={[{
+        ...entries[0],
+        course_stats: {
+          inside: 0, second: 3, escapes: 0, allowed: 0, passed: 0, swept: 0, swept_passed: 0,
+        },
+        recent_starts: [start, { ...start, race_number: 2, st: 0.16, st_rank: 4, exhibition_st: null }],
+      }]} firstPlaceProbabilities={null} />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: '展開' }));
+    expect(screen.getByText('0.0%')).toBeVisible();
+    expect(screen.getByText('0 / 3走')).toBeVisible();
+    expect(screen.queryByText('0 / 0走')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '近況・ST' }));
+    expect(screen.getByText('0.08')).toBeVisible();
+    expect(screen.getByText('2.5')).toBeVisible();
+    expect(screen.getByText('0.020')).toBeVisible();
+    expect(screen.getByText('1走')).toBeVisible();
+  });
+
+  it('distinguishes unknown history, empty history, and missing techniques', () => {
+    renderEntryTable(
+      <EntryTable
+        entries={[
+          { ...entries[0], frame_stats: [], meeting_starts: [] },
+          {
+            ...entries[1],
+            frame_stats: [
+              { entry_number: 2, starts: 3, points: 24, top_two: 2, top_three: 3,
+                wins: { 不明: 1, 差し: 1 } },
+            ],
+            meeting_starts: [{
+              race_date: '2026-12-18', race_number: 5, entry_number: 1,
+              finish: 'F', course: 2, st: -0.02,
+            }],
+          },
+          entries[2],
+        ]}
+        firstPlaceProbabilities={null}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: '枠別勝率' }));
+    expect(screen.getByText('該当する完走記録なし')).toBeVisible();
+    expect(screen.getByText('8.00')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: '決まり手' }));
+    expect(screen.getAllByText('50.0%')).toHaveLength(2);
+    fireEvent.click(screen.getByRole('button', { name: '今節成績' }));
+    expect(screen.getByText('開催情報なし')).toBeVisible();
+    expect(screen.getByText('公開済みの結果なし')).toBeVisible();
+    expect(screen.getByText('F')).toBeVisible();
+    expect(screen.getByText('ST F.02')).toBeVisible();
+  });
+
   it('compares six boats and keeps missing, zero, withdrawn, and unpublished distinct', () => {
     renderEntryTable(
       <EntryTable

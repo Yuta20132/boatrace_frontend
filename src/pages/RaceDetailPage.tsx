@@ -325,9 +325,11 @@ export function RaceDetailPage() {
                 <div className={styles.overview}>
                   <Stack className={styles.main}>
                     <h2 className={styles.heading}>出走表・展示</h2>
-                    <WeatherSummary weather={detail.weather} />
+                    <WeatherSummary weather={detail.weather} tides={detail.tides} />
                     <RaceConditions conditions={detail.conditions} />
                     <EntryTable
+                      prediction={showPrediction ? predictionQuery.data?.data : undefined}
+                      weather={detail.weather}
                       entries={detail.entries}
                       conditions={detail.conditions}
                       firstPlaceProbabilities={firstPlaceProbabilities}

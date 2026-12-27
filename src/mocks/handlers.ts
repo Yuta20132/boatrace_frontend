@@ -12,6 +12,7 @@ import {
   predictionPublishedBy,
 } from './asOfView';
 import {
+  predictionStats,
   oddsItemsForScenario,
   trifectasForPrediction,
 } from './predictionCatalog';
@@ -204,6 +205,7 @@ export const handlers = [
           predictionId === 'pred_002'
             ? 'v001_baseline_20261219_010100'
             : predictionFixture.data.run_id,
+        ...predictionStats(predictionId),
         trifectas: trifectasForPrediction(predictionId, limit),
       },
       meta: { ...predictionFixture.meta, limit, as_of: asOf },

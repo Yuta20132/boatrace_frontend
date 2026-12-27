@@ -1,3 +1,4 @@
+import { mockHistory } from './entryHistory';
 import predictionFixture from './fixtures/prediction-pred_001-limit-1.json';
 import { detailAnalysisForScenario } from './analysisFixtures';
 import { currentPredictionChangedId } from './predictionChanged';
@@ -68,11 +69,34 @@ export function mockClosingAtUtc(now: Date = new Date()): string {
   return `${closingDate}T11:40:00.000Z`;
 }
 
-const readyEntries: RaceEntry[] = [
+export const readyEntries: RaceEntry[] = [
   {
     entry_number: 1,
     racer_name: '山田太郎',
     racer_number: '4001',
+    ...mockHistory(1),
+    rank_label: 'A1',
+    branch_label: '長崎',
+    age: 34,
+    weight_kg: 52.5,
+    flying_count: 0,
+    late_count: 0,
+    national_win_rate: 6.85,
+    national_top_2_percent: 48.32,
+    national_top_3_percent: 67.41,
+    local_win_rate: 7.12,
+    local_top_2_percent: 55.00,
+    local_top_3_percent: 72.50,
+    motor_number: 17,
+    motor_top_2_percent: 38.52,
+    motor_top_3_percent: 56.40,
+    boat_number: 42,
+    boat_top_2_percent: 33.33,
+    boat_top_3_percent: 50.00,
+    exhibition_weight_kg: 52.2,
+    weight_adjustment_kg: 0,
+    tilt_deg: -0.5,
+    parts_changed_count: 0,
     average_st: 0.15,
     exhibition_st: 0.12,
     exhibition_course: 1,
@@ -82,6 +106,29 @@ const readyEntries: RaceEntry[] = [
     entry_number: 2,
     racer_name: '佐藤花子',
     racer_number: '4002',
+    ...mockHistory(2),
+    rank_label: 'A2',
+    branch_label: '福岡',
+    age: 29,
+    weight_kg: 47,
+    flying_count: 1,
+    late_count: 0,
+    national_win_rate: 5.9,
+    national_top_2_percent: 39.52,
+    national_top_3_percent: 60.18,
+    local_win_rate: 5.25,
+    local_top_2_percent: 31.25,
+    local_top_3_percent: 56.25,
+    motor_number: 35,
+    motor_top_2_percent: 41.20,
+    motor_top_3_percent: 59.22,
+    boat_number: 63,
+    boat_top_2_percent: 36.66,
+    boat_top_3_percent: 52.21,
+    exhibition_weight_kg: 46.5,
+    weight_adjustment_kg: 0.5,
+    tilt_deg: 0,
+    parts_changed_count: 1,
     average_st: 0.16,
     exhibition_st: -0.02,
     exhibition_course: 2,
@@ -91,6 +138,29 @@ const readyEntries: RaceEntry[] = [
     entry_number: 3,
     racer_name: '鈴木一郎',
     racer_number: '4003',
+    ...mockHistory(3),
+    rank_label: 'A1',
+    branch_label: '佐賀',
+    age: 41,
+    weight_kg: 52,
+    flying_count: 0,
+    late_count: 0,
+    national_win_rate: 6.64,
+    national_top_2_percent: 47.55,
+    national_top_3_percent: 66.4,
+    local_win_rate: 6.95,
+    local_top_2_percent: 50,
+    local_top_3_percent: 70,
+    motor_number: 23,
+    motor_top_2_percent: 29.55,
+    motor_top_3_percent: 42.25,
+    boat_number: 11,
+    boat_top_2_percent: 42.31,
+    boat_top_3_percent: 60.11,
+    exhibition_weight_kg: 52,
+    weight_adjustment_kg: 0,
+    tilt_deg: 0.5,
+    parts_changed_count: 0,
     average_st: 0.14,
     exhibition_st: 0,
     exhibition_course: 3,
@@ -100,6 +170,29 @@ const readyEntries: RaceEntry[] = [
     entry_number: 4,
     racer_name: '高橋次郎',
     racer_number: '4004',
+    ...mockHistory(4),
+    rank_label: 'B1',
+    branch_label: '山口',
+    age: 36,
+    weight_kg: 53.4,
+    flying_count: 0,
+    late_count: 1,
+    national_win_rate: 4.90,
+    national_top_2_percent: 29.54,
+    national_top_3_percent: 44.37,
+    local_win_rate: 4.82,
+    local_top_2_percent: 28.5,
+    local_top_3_percent: 40,
+    motor_number: 51,
+    motor_top_2_percent: 37.5,
+    motor_top_3_percent: 57.24,
+    boat_number: 37,
+    boat_top_2_percent: 33,
+    boat_top_3_percent: 46.89,
+    exhibition_weight_kg: 53.2,
+    weight_adjustment_kg: 0,
+    tilt_deg: -0.5,
+    parts_changed_count: 0,
     average_st: 0.18,
     exhibition_st: null,
     exhibition_course: 4,
@@ -109,6 +202,29 @@ const readyEntries: RaceEntry[] = [
     entry_number: 5,
     racer_name: '伊藤三郎',
     racer_number: '4005',
+    ...mockHistory(5),
+    rank_label: 'B1',
+    branch_label: '東京',
+    age: 25,
+    weight_kg: 51.8,
+    flying_count: 0,
+    late_count: 0,
+    national_win_rate: 4.21,
+    national_top_2_percent: 23.66,
+    national_top_3_percent: 38.7,
+    local_win_rate: null,
+    local_top_2_percent: null,
+    local_top_3_percent: null,
+    motor_number: 12,
+    motor_top_2_percent: 32.71,
+    motor_top_3_percent: 51.4,
+    boat_number: 59,
+    boat_top_2_percent: 32.92,
+    boat_top_3_percent: 48.21,
+    exhibition_weight_kg: 51.6,
+    weight_adjustment_kg: 0.4,
+    tilt_deg: 0,
+    parts_changed_count: 2,
     average_st: 0.17,
     exhibition_st: 0.14,
     exhibition_course: 5,
@@ -118,6 +234,29 @@ const readyEntries: RaceEntry[] = [
     entry_number: 6,
     racer_name: '渡辺四郎',
     racer_number: '4006',
+    ...mockHistory(6),
+    rank_label: 'B2',
+    branch_label: '大阪',
+    age: 22,
+    weight_kg: 52,
+    flying_count: 1,
+    late_count: 0,
+    national_win_rate: 3.54,
+    national_top_2_percent: 12.7,
+    national_top_3_percent: 29.11,
+    local_win_rate: 3.4,
+    local_top_2_percent: 0,
+    local_top_3_percent: 20,
+    motor_number: 66,
+    motor_top_2_percent: 35.61,
+    motor_top_3_percent: 50.4,
+    boat_number: 27,
+    boat_top_2_percent: 29.91,
+    boat_top_3_percent: 42,
+    exhibition_weight_kg: 52,
+    weight_adjustment_kg: 0,
+    tilt_deg: -0.5,
+    parts_changed_count: 0,
     average_st: 0.19,
     exhibition_st: 0.11,
     exhibition_course: 6,
@@ -216,13 +355,25 @@ function currentSummary(
   return summary;
 }
 
-function withExhibitionCleared(entries: RaceEntry[]): RaceEntry[] {
-  return entries.map((entry) => ({
+export function withoutExhibition(entry: RaceEntry): RaceEntry {
+  return {
     ...entry,
     exhibition_st: null,
     exhibition_course: null,
     exhibition_time_sec: null,
-  }));
+    lap_time_sec: null,
+    half_lap_time_sec: null,
+    turn_time_sec: null,
+    straight_time_sec: null,
+    start_type: null,
+    rating_max: null,
+    exhibition_rating: null,
+    exhibition_rating_mark: null,
+    exhibition_weight_kg: null,
+    weight_adjustment_kg: null,
+    tilt_deg: null,
+    parts_changed_count: null,
+  };
 }
 
 function predictionIdForScenario(
@@ -275,6 +426,9 @@ function raceInfoFromSummary(summary: RaceSummary): RaceDetail['race'] {
 }
 
 const weather = {
+  weather_label: '晴れ',
+  relative_wind_direction: '向かい風',
+  air_temperature_c: 12.5,
   wind_speed_mps: 3,
   wave_height_cm: 2,
   water_temperature_c: 14.5,
@@ -292,7 +446,7 @@ export function raceDetailForScenario(
   if (scenario === 'before_exhibition') {
     return {
       race,
-      entries: withExhibitionCleared(readyEntries),
+      entries: readyEntries.map(withoutExhibition),
       weather,
       conditions: {
         is_cancelled: false,
@@ -309,25 +463,9 @@ export function raceDetailForScenario(
   if (scenario === 'withdrawn') {
     return {
       race,
-      entries: readyEntries.map((entry) => {
-        if (entry.entry_number === 4) {
-          return {
-            ...entry,
-            exhibition_st: null,
-            exhibition_course: null,
-            exhibition_time_sec: null,
-          };
-        }
-        if (entry.entry_number === 5) {
-          return {
-            ...entry,
-            exhibition_st: null,
-            exhibition_course: null,
-            exhibition_time_sec: null,
-          };
-        }
-        return entry;
-      }),
+      entries: readyEntries.map((entry) =>
+        [4, 5].includes(entry.entry_number) ? withoutExhibition(entry) : entry,
+      ),
       weather,
       conditions: {
         is_cancelled: false,
@@ -388,6 +526,11 @@ export function raceDetailForScenario(
 
   return {
     race,
+    tides: Array.from({ length: 24 }, (_, hour) => ({
+      station_code: 'デモ', datum: 'DL', tide_kind: 'predicted',
+      target_at_utc: new Date(Date.parse(race.race_date + 'T00:00:00+09:00') + hour*3600000).toISOString(),
+      height_cm: Math.round(85 + 42 * Math.sin(hour * Math.PI / 6)),
+    })),
     entries:
       raceId === FICTIONAL_STADIUM_RACE_ID
         ? readyEntries.map((entry) => ({
