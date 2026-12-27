@@ -619,3 +619,118 @@ test('switches reference time from the collapsed controls and returns to latest'
   await page.getByRole('button', { name: '最新へ戻る' }).click();
   await expect(page).not.toHaveURL(/as_of/);
 });
+
+test('compares entry data without losing the boat and racer on narrow screens', async ({ page }) => {
+  await page.goto('/races/48201?tab=overview');
+  const table = page.getByRole('table', { name: '出走表' });
+  const first = table.getByRole('row').filter({ hasText: '山田太郎' });
+  const switchView = (name: string) =>
+    page.getByRole('group', { name: '比較項目' }).getByRole('button', { name, exact: true }).click();
+  await expect(first).toContainText('A1長崎');
+  await switchView('選手');
+  await expect(first).toContainText('52.5kg');
+  await switchView('成績');
+  await expect(first.getByRole('cell').allTextContents()).resolves.toEqual([
+    expect.stringContaining('山田太郎'), '6.85', '48.32%', '67.41%', '7.12', '55.00%', '72.50%',
+  ]);
+  await expect(table.getByRole('row').filter({ hasText: '伊藤三郎' }).getByText('—')).toHaveCount(3);
+  await switchView('機力');
+  await expect(first).toContainText('38.52%');
+  await first.getByText('50.00%').scrollIntoViewIfNeeded();
+  await expect(first.getByRole('link', { name: '山田太郎' })).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await switchView('直前');
+  await expect(first).toContainText('52.2kg');
+  await expect(first).toContainText('-0.5°');
+  await expect(first).toContainText('0個');
+  await switchView('概要');
+  await expect(table.getByText('最速')).toHaveCount(2);
+  await page.goto('/races/48201?tab=overview&scenario=before_exhibition');
+  await switchView('直前');
+  await expect(first.getByText('—')).toHaveCount(5);
+});
+
+test('compares historical results by frame, meeting and winning technique', async ({ page }) => {
+  await page.goto('/races/48201?tab=overview');
+  const table = page.getByRole('table', { name: '出走表' });
+  const first = table.getByRole('row').filter({ hasText: '山田太郎' });
+  const views = page.getByRole('group', { name: '比較項目' });
+  const frame = page.getByRole('combobox', { name: '対象枠' });
+  await views.getByRole('button', { name: '枠別勝率' }).click();
+  await expect(first.getByRole('cell')).toHaveText([
+    /山田太郎/, '1枠', '12走', '8.00', '50.0%', '75.0%', '83.3%',
+  ]);
+  await frame.selectOption('6');
+  await expect(first.getByText('0.0%', { exact: true })).toBeVisible();
+  await views.getByRole('button', { name: '決まり手' }).click();
+  await expect(frame).toHaveValue('all');
+  await expect(first.getByText('14勝')).toBeVisible();
+  await frame.selectOption('current');
+  await expect(first.getByText('6勝')).toBeVisible();
+  await expect(first.getByText('83.3%')).toBeVisible();
+  await frame.selectOption('6');
+  await expect(first.getByText('0勝')).toBeVisible();
+  await expect(first.getByText('—')).toHaveCount(7);
+  await views.getByRole('button', { name: '今節成績' }).click();
+  await expect(first.getByText('ST 0.14')).toBeVisible();
+  await expect(first.getByText('2枠 → 2コース')).toBeVisible();
+  await first.getByText('ST 0.09').scrollIntoViewIfNeeded();
+  await expect(first.getByRole('link', { name: '山田太郎' })).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('compares venue measurements, comments, standings, course outcomes and starts', async ({page}) => {
+  await page.goto('/races/48201?tab=overview');
+  const table = page.getByRole('table', {name:'出走表'});
+  const first = table.getByRole('row').filter({hasText:'山田太郎'});
+  const select = (name:string) => page.getByRole('button',{name,exact:true}).click();
+  await select('独自展示');
+  await expect(table.getByRole('cell').filter({hasText:'36.62'})).toHaveCount(2);
+  await expect(first.getByText('1位 / 6艇')).toHaveCount(2);
+  await select('機力評価');
+  await expect(first.getByText('◎')).toBeVisible();
+  await expect(first.getByText(/出足に余裕/)).toBeVisible();
+  await select('今節成績');
+  await select('得点率・前検順位');
+  await expect(first.getByText('8.50')).toBeVisible();
+  await expect(first.getByText('6.68秒')).toBeVisible();
+  await expect(first.getByText('48人中')).toBeVisible();
+  await select('展開');
+  await expect(first.getByText('50.0%')).toBeVisible();
+  await expect(first.getByText('5 / 12走')).toBeVisible();
+  await select('近況・ST');
+  await expect(first.getByText('10走',{exact:true})).toBeVisible();
+  await page.getByRole('combobox',{name:'集計対象'}).selectOption('30');
+  await expect(first.getByText('30走',{exact:true})).toBeVisible();
+  await first.getByRole('cell').last().scrollIntoViewIfNeeded();
+  await expect(first.getByRole('link',{name:'山田太郎'})).toBeInViewport();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.goto('/races/48201?tab=overview&scenario=before_exhibition');
+  await select('独自展示');
+  await expect(first.getByText('—')).toHaveCount(6);
+});
+
+test('compares model outputs, odds returns and water conditions', async ({page}) => {
+  await page.goto('/races/48201?tab=overview');
+  const table = page.getByRole('table', {name:'出走表'});
+  const first = table.getByRole('row').filter({hasText:'山田太郎'});
+  await page.getByRole('button',{name:'AI予測',exact:true}).click();
+  await expect(page.getByText(/14 \/ 80走/)).toBeVisible();
+  await expect(first.getByText(/前 32.0%/)).toBeVisible();
+  await page.getByText('算出方法と予測の根拠').click();
+  await expect(page.getByText(/1号艇 展示タイム/)).toBeVisible();
+  await page.getByRole('button',{name:'水面別'}).click();
+  const filter=page.getByRole('combobox',{name:'比較条件'});
+  await expect(filter).toHaveValue('向かい風');
+  await expect(first.getByText('18走')).toBeVisible();
+  await filter.selectOption('night');
+  await expect(first.getByText('29走')).toBeVisible();
+  await page.getByText('当日の潮位（日本時間）').click();
+  await expect(page.getByRole('img',{name:/天文潮位/})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.getByRole('link',{name:'全120組を見る'}).click();
+  const row=page.locator('[data-combination="1-3-2"]');
+  await expect(row.getByText('250.3%')).toBeVisible();
+  await page.getByRole('button',{name:'期待回収率で並べ替え'}).click();
+  await expect(row.getByText('250.3%')).toBeVisible();
+});

@@ -112,7 +112,7 @@ export function trifectasForPrediction(
   }
   return rows.map((row, index) => ({
     combination: [...row.combination],
-    probability: index === 0 ? 0.071 : row.probability,
+    probability: index === 0 ? 0.071 : row.probability * (1 - 0.071) / (1 - 0.084),
   }));
 }
 
@@ -154,4 +154,21 @@ export function oddsItemsForScenario(scenario: string) {
 
 export function topPredictionTrifectas(limit = 5): CombinationProbability[] {
   return fullTrifectaCatalog().slice(0, limit);
+}
+
+export function predictionStats(id: string) {
+  const rows = trifectasForPrediction(id, 120);
+  const totals = (place: number) => {
+    const result = Array<number>(6).fill(0);
+    for (const row of rows) result[row.combination[place] - 1] += row.probability;
+    return result;
+  };
+  return {
+    first_place_probabilities: totals(0),
+    second_place_probabilities: totals(1),
+    third_place_probabilities: totals(2),
+    before_exhibition_first: [0.32, 0.24, 0.19, 0.13, 0.08, 0.04],
+    evaluated_races: 80,
+    top_five_hits: 14,
+  };
 }

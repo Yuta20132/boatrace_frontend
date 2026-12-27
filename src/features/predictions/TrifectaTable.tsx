@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { BoatBadge } from '../../components/BoatBadge';
 import { combinationKey, formatOdds, formatProbability } from '../../lib/formatters';
 import {
+  expectedReturn,
   filterTrifectaRows,
   sortTrifectaRows,
   type SortDirection,
@@ -110,6 +111,7 @@ export function TrifectaTable({
       <Text size="sm" aria-live="polite">
         {visibleRows.length}組を表示
       </Text>
+      <Text size="xs" c="dimmed">期待回収率は予測確率 × 表示中の倍率です。元本を含み、倍率の変動で変わります。</Text>
       {visibleRows.length === 0 ? (
         <Text>該当する組番がありません</Text>
       ) : (
@@ -147,6 +149,10 @@ export function TrifectaTable({
                     {oddsColumnHeading}
                   </button>
                 </Table.Th>
+                <Table.Th aria-sort={sortKey === 'return' ? (sortDirection === 'desc' ? 'descending' : 'ascending') : 'none'}>
+                  <button type="button" className={styles.sortButton} disabled={oddsPending || oddsUnavailable}
+                    aria-label="期待回収率で並べ替え" onClick={() => toggleSort('return')}>期待回収率</button>
+                </Table.Th>
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
@@ -162,6 +168,7 @@ export function TrifectaTable({
                     <Table.Td>
                       {oddsLabel(row.odds, oddsPending, oddsUnavailable)}
                     </Table.Td>
+                    <Table.Td>{oddsPending || oddsUnavailable || expectedReturn(row) == null ? '未算出' : formatProbability(expectedReturn(row))}</Table.Td>
                   </Table.Tr>
                 );
               })}

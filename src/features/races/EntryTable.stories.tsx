@@ -1,64 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { MemoryRouter } from 'react-router';
-import type { RaceEntry } from './api';
+import { readyEntries as entries, withoutExhibition } from '../../mocks/raceFixtures';
 import { EntryTable } from './EntryTable';
-
-const entries: RaceEntry[] = [
-  {
-    entry_number: 1,
-    racer_name: '山田太郎',
-    racer_number: '4001',
-    average_st: 0.15,
-    exhibition_st: 0.12,
-    exhibition_course: 1,
-    exhibition_time_sec: 6.72,
-  },
-  {
-    entry_number: 2,
-    racer_name: '佐藤花子',
-    racer_number: '4002',
-    average_st: 0.16,
-    exhibition_st: -0.02,
-    exhibition_course: 2,
-    exhibition_time_sec: 6.8,
-  },
-  {
-    entry_number: 3,
-    racer_name: '鈴木一郎',
-    racer_number: '4003',
-    average_st: 0.14,
-    exhibition_st: 0,
-    exhibition_course: 3,
-    exhibition_time_sec: 6.72,
-  },
-  {
-    entry_number: 4,
-    racer_name: '高橋次郎',
-    racer_number: '4004',
-    average_st: 0.18,
-    exhibition_st: null,
-    exhibition_course: null,
-    exhibition_time_sec: 6.75,
-  },
-  {
-    entry_number: 5,
-    racer_name: '伊藤三郎',
-    racer_number: '4005',
-    average_st: 0.17,
-    exhibition_st: 0.14,
-    exhibition_course: 5,
-    exhibition_time_sec: 6.81,
-  },
-  {
-    entry_number: 6,
-    racer_name: '渡辺四郎',
-    racer_number: '4006',
-    average_st: 0.19,
-    exhibition_st: 0.11,
-    exhibition_course: 6,
-    exhibition_time_sec: 6.79,
-  },
-];
 
 const meta = {
   title: 'races/EntryTable',
@@ -85,12 +28,7 @@ export const Ready: Story = {
 
 export const BeforeExhibition: Story = {
   args: {
-    entries: entries.map((entry) => ({
-      ...entry,
-      exhibition_st: null,
-      exhibition_course: null,
-      exhibition_time_sec: null,
-    })),
+    entries: entries.map(withoutExhibition),
     firstPlaceProbabilities: null,
   },
 };
@@ -98,14 +36,7 @@ export const BeforeExhibition: Story = {
 export const Withdrawn: Story = {
   args: {
     entries: entries.map((entry) =>
-      entry.entry_number === 4
-        ? {
-            ...entry,
-            exhibition_st: null,
-            exhibition_course: null,
-            exhibition_time_sec: null,
-          }
-        : entry,
+      entry.entry_number === 4 ? withoutExhibition(entry) : entry,
     ),
     conditions: {
       is_cancelled: false,

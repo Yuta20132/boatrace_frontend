@@ -332,6 +332,44 @@ export interface components {
             /** Count */
             count: number;
         };
+        /** CourseStats */
+        CourseStats: {
+            /**
+             * Inside
+             * @default 0
+             */
+            inside: number;
+            /**
+             * Second
+             * @default 0
+             */
+            second: number;
+            /**
+             * Escapes
+             * @default 0
+             */
+            escapes: number;
+            /**
+             * Allowed
+             * @default 0
+             */
+            allowed: number;
+            /**
+             * Passed
+             * @default 0
+             */
+            passed: number;
+            /**
+             * Swept
+             * @default 0
+             */
+            swept: number;
+            /**
+             * Swept Passed
+             * @default 0
+             */
+            swept_passed: number;
+        };
         /** Decision */
         Decision: {
             /** Ticket */
@@ -449,6 +487,35 @@ export interface components {
             data: components["schemas"]["EvidenceListData"];
             meta: components["schemas"]["AsOfMeta"];
         };
+        /** FrameStats */
+        FrameStats: {
+            /** Entry Number */
+            entry_number: number;
+            /**
+             * Starts
+             * @default 0
+             */
+            starts: number;
+            /**
+             * Points
+             * @default 0
+             */
+            points: number;
+            /**
+             * Top Two
+             * @default 0
+             */
+            top_two: number;
+            /**
+             * Top Three
+             * @default 0
+             */
+            top_three: number;
+            /** Wins */
+            wins?: {
+                [key: string]: number;
+            };
+        };
         /** HealthData */
         HealthData: {
             /**
@@ -475,6 +542,24 @@ export interface components {
             /** Totals */
             totals: components["schemas"]["Totals"][];
             meta: components["schemas"]["AsOfCountMeta"];
+        };
+        /** MeetingStart */
+        MeetingStart: {
+            /**
+             * Race Date
+             * Format: date
+             */
+            race_date: string;
+            /** Race Number */
+            race_number: number;
+            /** Entry Number */
+            entry_number: number;
+            /** Finish */
+            finish: string;
+            /** Course */
+            course: number | null;
+            /** St */
+            st: number | null;
         };
         /** OddsData */
         OddsData: {
@@ -590,6 +675,16 @@ export interface components {
         };
         /** PredictionDetailData */
         PredictionDetailData: {
+            /** Second Place Probabilities */
+            second_place_probabilities?: number[] | null;
+            /** Third Place Probabilities */
+            third_place_probabilities?: number[] | null;
+            /** Before Exhibition First */
+            before_exhibition_first?: number[] | null;
+            /** Top Five Hits */
+            top_five_hits?: number | null;
+            /** Evaluated Races */
+            evaluated_races?: number | null;
             /**
              * Race Id
              * @example 48201
@@ -673,6 +768,8 @@ export interface components {
         };
         /** RaceDetailData */
         RaceDetailData: {
+            /** Tides */
+            tides?: components["schemas"]["TidePoint"][] | null;
             race: components["schemas"]["RaceInfo"];
             /** Entries */
             entries: components["schemas"]["RaceEntry"][];
@@ -709,12 +806,107 @@ export interface components {
         };
         /** RaceEntry */
         RaceEntry: {
+            /** Water Records */
+            water_records?: {
+                [key: string]: components["schemas"]["WaterRecord"];
+            } | null;
+            course_stats?: components["schemas"]["CourseStats"] | null;
+            /** Recent Starts */
+            recent_starts?: components["schemas"]["RecentStart"][] | null;
+            /** Standings */
+            standings?: components["schemas"]["Standing"][] | null;
+            /** Inspection Time */
+            inspection_time?: number | null;
+            /** Inspection Rank */
+            inspection_rank?: number | null;
+            /** Inspection Count */
+            inspection_count?: number | null;
+            /** Racer Comment */
+            racer_comment?: string | null;
+            /** Lap Time Sec */
+            lap_time_sec?: number | null;
+            /** Half Lap Time Sec */
+            half_lap_time_sec?: number | null;
+            /** Turn Time Sec */
+            turn_time_sec?: number | null;
+            /** Straight Time Sec */
+            straight_time_sec?: number | null;
+            /** Exhibition Rating */
+            exhibition_rating?: number | null;
+            /** Exhibition Rating Mark */
+            exhibition_rating_mark?: string | null;
+            /** Rating Max */
+            rating_max?: number | null;
+            /** Start Type */
+            start_type?: string | null;
+            /** Motor Rating */
+            motor_rating?: string | null;
+            /** Acceleration Rating */
+            acceleration_rating?: string | null;
+            /** Straight Rating */
+            straight_rating?: string | null;
+            /** Turn Rating */
+            turn_rating?: string | null;
+            /** Acceleration Turn Rating */
+            acceleration_turn_rating?: string | null;
+            /** Approach Rating */
+            approach_rating?: string | null;
+            /** Pit Exit Rating */
+            pit_exit_rating?: string | null;
+            /** Frame Stats */
+            frame_stats?: components["schemas"]["FrameStats"][] | null;
+            /** Meeting Starts */
+            meeting_starts?: components["schemas"]["MeetingStart"][] | null;
             /** Entry Number */
             entry_number: number;
             /** Racer Number */
             racer_number?: string | null;
             /** Racer Name */
             racer_name?: string | null;
+            /** Rank Label */
+            rank_label?: string | null;
+            /** Branch Label */
+            branch_label?: string | null;
+            /** Age */
+            age?: number | null;
+            /** Weight Kg */
+            weight_kg?: number | null;
+            /** Flying Count */
+            flying_count?: number | null;
+            /** Late Count */
+            late_count?: number | null;
+            /** National Win Rate */
+            national_win_rate?: number | null;
+            /** National Top 2 Percent */
+            national_top_2_percent?: number | null;
+            /** National Top 3 Percent */
+            national_top_3_percent?: number | null;
+            /** Local Win Rate */
+            local_win_rate?: number | null;
+            /** Local Top 2 Percent */
+            local_top_2_percent?: number | null;
+            /** Local Top 3 Percent */
+            local_top_3_percent?: number | null;
+            /** Motor Number */
+            motor_number?: number | null;
+            /** Motor Top 2 Percent */
+            motor_top_2_percent?: number | null;
+            /** Motor Top 3 Percent */
+            motor_top_3_percent?: number | null;
+            /** Boat Number */
+            boat_number?: number | null;
+            /** Boat Top 2 Percent */
+            boat_top_2_percent?: number | null;
+            /** Boat Top 3 Percent */
+            boat_top_3_percent?: number | null;
+            /** Exhibition Weight Kg */
+            exhibition_weight_kg?: number | null;
+            /** Weight Adjustment Kg */
+            weight_adjustment_kg?: number | null;
+            /** Tilt Deg */
+            tilt_deg?: number | null;
+            /** Parts Changed Count */
+            parts_changed_count?: number | null;
             /** Average St */
             average_st?: number | null;
             /** Exhibition Time Sec */
@@ -814,6 +1006,12 @@ export interface components {
         };
         /** RaceWeather */
         RaceWeather: {
+            /** Weather Label */
+            weather_label?: string | null;
+            /** Relative Wind Direction */
+            relative_wind_direction?: string | null;
+            /** Air Temperature C */
+            air_temperature_c?: number | null;
             /** Wind Speed Mps */
             wind_speed_mps?: number | null;
             /** Wave Height Cm */
@@ -871,6 +1069,28 @@ export interface components {
             data: components["schemas"]["ReadyData"];
             meta: components["schemas"]["HealthMeta"];
         };
+        /** RecentStart */
+        RecentStart: {
+            /**
+             * Race Date
+             * Format: date
+             */
+            race_date: string;
+            /** Race Number */
+            race_number: number;
+            /** Entry Number */
+            entry_number: number;
+            /** Finish */
+            finish: string;
+            /** Course */
+            course: number | null;
+            /** St */
+            st: number | null;
+            /** St Rank */
+            st_rank: number | null;
+            /** Exhibition St */
+            exhibition_st: number | null;
+        };
         /** ResultData */
         ResultData: {
             /**
@@ -925,6 +1145,34 @@ export interface components {
             /** Data */
             data: components["schemas"]["Stadium"][];
             meta: components["schemas"]["CountMeta"];
+        };
+        /** Standing */
+        Standing: {
+            /** Ranking */
+            ranking: number | null;
+            /** Score Rate */
+            score_rate: number | null;
+            /** Points */
+            points: number | null;
+            /** Penalty Points */
+            penalty_points: number | null;
+            /** Stage Label */
+            stage_label: string | null;
+            /** Remarks */
+            remarks: string | null;
+        };
+        /** TidePoint */
+        TidePoint: {
+            /** Station Code */
+            station_code: string;
+            /** Datum */
+            datum: string | null;
+            /** Tide Kind */
+            tide_kind: string;
+            /** Target At Utc */
+            target_at_utc: string;
+            /** Height Cm */
+            height_cm: number;
         };
         /** Totals */
         Totals: {
@@ -1037,6 +1285,29 @@ export interface components {
              * @example 11.4
              */
             odds?: number | null;
+        };
+        /** WaterRecord */
+        WaterRecord: {
+            /**
+             * Starts
+             * @default 0
+             */
+            starts: number;
+            /**
+             * Wins
+             * @default 0
+             */
+            wins: number;
+            /**
+             * Seconds
+             * @default 0
+             */
+            seconds: number;
+            /**
+             * Thirds
+             * @default 0
+             */
+            thirds: number;
         };
     };
     responses: never;
