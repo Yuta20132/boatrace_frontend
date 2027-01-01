@@ -9,6 +9,7 @@ import { StaleUpdateNotice } from '../components/StaleUpdateNotice';
 import { fetchRaces, fetchStadiums } from '../features/races/api';
 import { RaceFilters } from '../features/races/RaceFilters';
 import { RaceList } from '../features/races/RaceList';
+import { useDeadlineReached } from '../lib/useDeadlineReached';
 import { todayInJapan } from '../lib/datetime';
 import {
   readListScroll,
@@ -60,6 +61,15 @@ export function RaceListPage() {
   });
 
   const races = racesQuery.data?.data;
+  const now = Date.now();
+  const nextDeadline = races?.reduce((nearest, race) => {
+    const closing = Date.parse(race.closed_at_utc);
+    return closing > now ? Math.min(nearest, closing) : nearest;
+  }, Infinity);
+  useDeadlineReached(nextDeadline && nextDeadline - now < 2 ** 31
+    ? new Date(nextDeadline).toISOString()
+    : null);
+
   const activeNumbers = new Set(races?.map((race) => race.stadium_number));
   const activeStadiums = (stadiumsQuery.data?.data ?? []).filter((item) =>
     activeNumbers.has(item.stadium_number),
@@ -125,6 +135,7 @@ export function RaceListPage() {
             stadium={stadium}
             stadiumName={stadiumLabel(stadium, stadiumsQuery.data?.data ?? [])}
             stadiums={activeStadiums}
+            races={races ?? []}
             updatedAtUtc={updatedAtUtc}
             onDateChange={(nextDate) => updateParams({ date: nextDate })}
             onStadiumChange={(nextStadium) => updateParams({ stadium: nextStadium })}

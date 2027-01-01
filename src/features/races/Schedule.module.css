@@ -9,45 +9,76 @@
 .banner {
   background: url('./race.svg') right center / auto 100% no-repeat,
     linear-gradient(110deg, #113881, #105ce0 56%, #0fb7ea);
-  padding: 22px 28px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 25px 26px;
   color: white;
 }
-
-.context {
-  margin-top: 12px;
-  font-size: 15px;
-  font-weight: 500;
-}
-
-.context span, .toolbar, .prediction, .status, .time {
+.banner h1 { font-size: 28px; }
+.banner span, .days, .days > span, .toolbar, .grid strong, .grid small,
+.prediction, .status, .time {
   display: inline-flex;
   align-items: center;
   gap: 7px;
 }
-
+.banner span {
+  background: #06286566;
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+.days {
+  display: flex;
+  justify-content: center;
+  padding: 12px;
+  background: #edf5ff;
+  border-bottom: 1px solid #d5e5f9;
+}
+.days > span { font-size: 19px; font-weight: 700; }
+.days > span svg { color: #155bcc; }
+.days button:last-child { border: 1px solid #bdd5f6; }
 .toolbar {
   display: flex;
-  flex-wrap: wrap;
-  padding: 14px 24px;
+  padding: 16px 22px;
   gap: 14px;
 }
-
-.days button, .venue input {
-  color: #203958;
-  border-color: #d0dae8;
+.toolbar h2 { margin: 0; font-size: 17px; }
+.venue { width: 145px; }
+.updated { margin-left: auto; font-size: 13px; color: #546783; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(156px, 1fr));
+  gap: 10px;
+  padding: 0 22px 20px;
 }
-
-.days button:nth-child(2) {
-  color: #1359cc;
-  background: #eff6ff;
+.grid button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  background: #fff;
+  color: #123963;
+  border: 1px solid #b9cee9;
+  border-radius: 8px;
+  padding: 12px 0;
+  cursor: pointer;
 }
-
-.venue { width: 160px; }
-.updated {
-  margin-left: auto;
-  font-size: 13px;
-  color: #546783;
+.grid strong { font-size: 18px; }
+.grid b {
+  background: #e7f1ff;
+  color: #1359bd;
+  font: bold 13px/21px Arial, sans-serif;
+  padding-inline: 5px;
+  border-radius: 4px;
 }
+.grid small { font-size: 13px; font-weight: 600; color: #346293; gap: 4px; }
+.grid button:hover { background: #f0f7ff; border-color: #1460d8; }
+.grid button[aria-pressed="true"] {
+  color: white;
+  background: #125ccc;
+  border-color: #125ccc;
+}
+.grid button[aria-pressed="true"] small { color: white; }
 
 .table th, .table td {
   padding: 13px 10px;
@@ -106,27 +137,23 @@
 .prediction[data-status="ready"] { color: #007a60; }
 .table svg { vertical-align: middle; }
 
-@media (max-width: 58em) {
-  .toolbar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(100px, 34%); }
-  .days button { flex: 1; }
-  .venue { width: 100%; min-width: 0; }
-  .updated { margin-left: 0; }
-  .banner { background-position: right -90px center, center; }
-}
-
 @media (max-width: 42em) {
-  .banner {
-    padding: 18px 16px;
-    background-size: auto 69%, cover;
-    background-position: right -55px bottom, center;
-  }
-  .banner h1 { font-size: 25px; }
-  .context { flex-direction: column; align-items: start; gap: 5px; font-size: 12px; }
-  .toolbar { padding: 12px; gap: 10px; }
-  .toolbar button { padding-inline: 6px; font-size: 12px; }
-  .days button { padding-inline: 2px; }
-  .days svg { width: 12px; }
+  .banner { padding: 16px; gap: 10px; background-position: right -64px center, center; }
+  .banner h1 { font-size: 21px; }
+  .banner span { font-size: 12px; padding: 4px 6px; gap: 2px; }
+  .days { gap: 5px; padding: 8px 0; }
+  .days > span { font-size: 14px; }
+  .days > span svg, .toolbar h2 { display: none; }
+  .days button, .toolbar button { padding-inline: 5px; font-size: 12px; }
+  .days button span, .toolbar button span { margin: 0; }
+  .toolbar { padding: 12px 10px; gap: 5px; }
+  .venue { width: 114px; }
   .updated { font-size: 11px; }
+  .grid { grid-template-columns: repeat(3, 1fr); padding: 0 10px 12px; gap: 5px; }
+  .grid strong { font-size: 14px; gap: 3px; }
+  .grid b { font-size: 11px; line-height: 17px; padding-inline: 3px; }
+  .grid small { font-size: 11px; }
+  .grid small svg { display: none; }
 }
 .actions {
   position: relative;
@@ -161,9 +188,14 @@
   .prediction svg { width: 14px; }
 }
 @media (max-width: 23em) {
-  .banner { background-size: auto 55%, cover; }
+  .banner { background-size: auto 58%, cover; background-position: right -34px bottom, center; }
+  .days button svg, .grid b { display: none; }
+  .days > span { font-size: 12px; }
+  .grid small { font-size: 10px; }
   .prediction svg, .status::before { display: none; }
   .toolbar { padding: 8px; gap: 6px; }
   .toolbar button svg { display: none; }
-  .updated { font-size: 10px; }
+  .updated { font-size: 10px; white-space: nowrap; }
+  .venue { width: 103px; }
+  .venue input { font-size: 12px; padding-inline: 25px 18px; }
 }

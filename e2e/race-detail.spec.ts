@@ -11,6 +11,23 @@ test('opens Omura 12R from the race list', async ({ page }) => {
   await expect(page.getByRole('heading', { name: '大村 12R' })).toBeVisible();
 });
 
+test('switches between venue tiles and the full schedule', async ({ page }) => {
+  await page.goto('/races?date=2026-12-19&stadium=24');
+  const venues = page.getByRole('group', { name: '開催場を選択' });
+  const omura = venues.getByRole('button', { name: /大村/ });
+  await expect(omura).toHaveAttribute('aria-pressed', 'true');
+  await expect(omura).toContainText('12R 締切 20:40');
+  await expect(venues.getByRole('button')).toHaveCount(3);
+  await venues.getByRole('button', { name: /全場/ }).click();
+  await expect(page).toHaveURL(/stadium=all/);
+  await expect(page.getByRole('combobox', { name: '場' })).toHaveValue('全場');
+  await expect(page.getByRole('table').getByRole('row')).toHaveCount(4);
+  await venues.getByRole('button', { name: /仮置き場/ }).click();
+  await expect(page).toHaveURL(/stadium=99/);
+  await expect(omura).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByRole('table').getByRole('row')).toHaveCount(2);
+});
+
 test('offers only venues racing on the selected day', async ({ page }) => {
   await page.goto('/races?date=2026-12-19&stadium=24');
   const select = page.getByRole('combobox', { name: '場' });
