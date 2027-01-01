@@ -11,6 +11,15 @@ describe('RaceFilters', () => {
         date="2026-12-19"
         stadium={24}
         stadiumName="大村"
+        races={[{
+          race_date: '2026-12-19',
+          race_id: '48201',
+          stadium_number: 24,
+          race_number: 12,
+          closed_at_utc: '2026-12-19T11:40:00Z',
+          race_status: 'finished',
+          prediction_status: 'ready',
+        }]}
         stadiums={[{ stadium_number: 24, stadium_name: '大村' }]}
         updatedAtUtc="2026-12-19T11:36:00Z"
         onDateChange={() => undefined}
@@ -20,7 +29,8 @@ describe('RaceFilters', () => {
     );
 
     expect(screen.getByText(/日付/)).toHaveTextContent('2026');
-    expect(screen.getByText('場 大村')).toBeVisible();
+    expect(screen.getByText('開催場 大村')).toBeVisible();
+    expect(screen.getByRole('button', { name: /大村/ })).toHaveTextContent('受付終了');
     expect(screen.getByText(/更新時刻/)).toBeVisible();
     expect(screen.getByRole('button', { name: '再読み込み' })).toBeVisible();
     expect(screen.getByRole('button', { name: '前日' })).toBeVisible();
@@ -36,7 +46,8 @@ describe('RaceFilters', () => {
         date="2026-12-19"
         stadium={24}
         stadiumName="大村"
-        stadiums={[{ stadium_number: 24, stadium_name: '大村' }]}
+        races={[]}
+        stadiums={[]}
         updatedAtUtc="2026-12-19T11:36:00Z"
         onDateChange={onDateChange}
         onStadiumChange={() => undefined}
